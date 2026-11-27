@@ -1,0 +1,141 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test('free lessons and quiz give feedback and persist progress', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Start learning', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'What makes a system intelligent?' })).toBeVisible()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Mark complete and continue' }).click()
+  const answers = ['Supervised classification', 'A later chargeback outcome', 'Held-out test set', 'Precision', 'Route uncertain cases to a reviewer']
+  for (const [index, answer] of answers.entries()) {
+    await page.getByRole('button', { name: new RegExp(answer) }).click()
+    await expect(page.getByRole('status')).toContainText('Correct')
+    await page.getByRole('button', { name: index === 4 ? 'See results' : 'Next question' }).click()
+  }
+  await expect(page.getByRole('heading', { name: '5 of 5 correct' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Completed lessons')).toHaveAttribute('value', '3')
+  await expect(page.getByText('Best quiz 5/5', { exact: false })).toBeVisible()
+})
+
+test('missing configuration shows setup, blocks premium and preserves free learning', async ({ page }) => {
+  await page.goto('/learn/generative-ai')
+  await expect(page.getByRole('heading', { name: 'This module requires Pro' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Map a high-value workflow' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'View plans' }).click()
+  await expect(page.getByRole('button', { name: 'Test monthly checkout' })).toBeDisabled()
+  await expect(page.getByText('Test checkout is currently unavailable.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the setup guide' })).toHaveCount(0)
+  await page.getByRole('navigation', { name: 'Switch workspace' }).getByRole('link', { name: 'Product demo' }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Checkout preview' }).click()
+  await expect(page.getByText('Connect RevenueCat Test Store')).toBeVisible()
+  await page.getByRole('link', { name: 'Open the setup guide' }).click()
+  await expect(page.getByRole('heading', { name: 'Test Store setup' })).toBeVisible()
+})
+
+test('mobile navigation, filtering, and theme work without horizontal scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Open menu' })
+  const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  await expect(nav).toBeHidden()
+  await menu.click()
+  await expect(nav).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  await menu.click()
+  await nav.getByRole('link', { name: 'Course library' }).click()
+  await expect(nav).toBeHidden()
+  await page.getByRole('button', { name: 'Free', exact: true }).click()
+  await expect(page.locator('article')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Use dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('analytics filters, empty state, and source mode work', async ({ page }) => {
+  await page.goto('/analytics')
+  const segment = page.getByLabel('Acquisition segment')
+  await segment.selectOption('Referral')
+  await expect(segment).toHaveValue('Referral')
+  const from = page.getByLabel('From', { exact: true })
+  const through = page.getByLabel('Through', { exact: true })
+  const months = await from.locator('option').allTextContents()
+  await through.selectOption(months[0])
+  await from.selectOption(months.at(-1)!)
+  await expect(page.getByRole('alert')).toContainText('Choose a start month')
+  await page.getByRole('button', { name: 'RevenueCat Test Data' }).click()
+  await expect(page.getByRole('heading', { name: 'Customer inspector' })).toBeVisible()
+  await expect(page.getByText('Estimated LTV')).toHaveCount(0)
+})
+
+test('statistical simulation and forecast controls update results', async ({ page }) => {
+  await page.goto('/experiments')
+  await page.getByRole('button', { name: 'Annual first' }).click()
+  await expect(page.getByRole('heading', { name: 'A year to put AI to work.' })).toBeVisible()
+  await page.getByLabel('Planned sample per variant').fill('20000')
+  await expect(page.getByText(/Estimated power/)).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Revenue simulator' }).click()
+  await page.getByRole('button', { name: '36 mo' }).click()
+  await expect(page.getByText('Projected through month 36')).toBeVisible()
+  await page.getByLabel('Monthly active users').fill('0')
+  await expect(page.getByRole('row', { name: /36 months/ })).toContainText('$0')
+  await page.getByRole('button', { name: 'Reset assumptions' }).click()
+  await expect(page.getByLabel('Monthly active users')).toHaveValue('12000')
+})
+
+test('major screens render without browser errors or Axe violations', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  for (const path of ['/', '/learn', '/learn/prompt-engineering', '/analytics', '/experiments', '/simulator', '/demo', '/plans', '/product/plans']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) })), path).toEqual([])
+  }
+  expect(errors).toEqual([])
+})
+
+test('dark analytics and the mobile dashboard meet Axe rules and fit the viewport', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/analytics')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const rules = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+  for (const [path, width] of [['/analytics', 1280], ['/', 390]] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const axe = await new AxeBuilder({ page }).withTags(rules).analyze()
+    expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) })), path).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+})
+
+test('workspace switch keeps course progress, analytics, and customer tools in the appropriate views', async ({ page }) => {
+  await page.goto('/')
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+  const workspace = page.getByRole('navigation', { name: 'Switch workspace' })
+  await expect(workspace.getByRole('link', { name: 'Learner' })).toHaveAttribute('aria-current', 'true')
+  await expect(navigation.getByRole('link')).toHaveText(['Dashboard', 'Course library', 'My plan'])
+  await expect(page.getByRole('link', { name: 'Customer inspector' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Start learning', exact: true }).click()
+  await page.getByRole('button', { name: 'Mark complete and continue' }).click()
+  await workspace.getByRole('link', { name: 'Product demo' }).click()
+  await expect(page.getByRole('heading', { name: 'RevenueCat Product Demo' })).toBeVisible()
+  await expect(workspace.getByRole('link', { name: 'Product demo' })).toHaveAttribute('aria-current', 'true')
+  await expect(navigation.getByRole('link', { name: 'Course library' })).toHaveCount(0)
+  await navigation.getByRole('link', { name: 'A/B testing lab' }).click()
+  await expect(page.getByRole('heading', { name: 'A/B testing lab' })).toBeVisible()
+  await page.reload()
+  await expect(workspace.getByRole('link', { name: 'Product demo' })).toHaveAttribute('aria-current', 'true')
+  await page.setViewportSize({ width: 320, height: 780 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await workspace.getByRole('link', { name: 'Learner' }).click()
+  await expect(page.getByRole('heading', { name: 'Learning dashboard' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Learning progress' })).toContainText('1 / 18')
+  await expect(navigation).toBeHidden()
+})
