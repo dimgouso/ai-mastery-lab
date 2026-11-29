@@ -7,9 +7,21 @@ import { courses, scoreQuiz, type Course } from './curriculum'
 import { readLocal, writeLocal } from './storage'
 import { FirstConversation, fundamentalsId, LearningStart } from './first-steps'
 import { AudienceExamples, LessonLab } from './lesson-labs'
+import { LessonVisual } from './lesson-visuals'
 import { WorkshopCover, workshopPath } from './workshop'
 import { exercises, Practice } from './practice'
 import './rich-lesson.css'
+
+const courseCovers: Record<string, { src: string; alt: string }> = {
+  'ai-fundamentals': {
+    src: '/ai-fundamentals.webp',
+    alt: 'Handmade forest-green and cream paper craft showing connected circles, speech bubbles, a brass compass, and a wooden pencil',
+  },
+  'prompt-engineering': {
+    src: '/prompt-engineering.webp',
+    alt: 'Four cream building-block recipe cards on forest-green paper with a brass fountain pen, speech bubbles, and a wooden magnifying glass',
+  },
+}
 
 const illustrations = [Brain, SquareTerminal, Sparkles, Orbit, ChartNoAxesCombined, Target]
 export type CourseProgress = { lessons: number[]; passed: boolean; best: number }
@@ -45,9 +57,10 @@ function CourseCard({ course, progress, premium }: { course: Course; progress: P
   const completed = isComplete(course, progress)
   const done = progress[course.id]?.lessons.length ?? 0
   const action = locked ? 'Preview module' : completed ? 'Review module' : done ? 'Continue module' : 'Start learning'
+  const cover = courseCovers[course.id]
   return <article className="course-card">
     <div className="course-art">
-      <CourseIllustration course={course} />
+      {cover ? <img className="course-card-photo" src={cover.src} alt="" loading="lazy" /> : <CourseIllustration course={course} />}
       <span className={'course-tag ' + (locked ? 'pro-tag' : '')}>{completed ? <><Check size={12} /> Complete</> : locked ? <><LockKeyhole size={12} /> Pro</> : course.pro ? 'Pro access' : 'Free'}</span>
     </div>
     <div className="course-copy">
@@ -143,6 +156,7 @@ function CourseContent({ course, progress, update }: { course: Course; progress:
         <h2>{current.title}</h2>
         <p className={current.story ? 'lesson-lead' : undefined}>{current.concept}</p>
       </div>
+      {current.labId && <LessonVisual key={'viz-' + current.labId} labId={current.labId} />}
       {current.story && <div className="story-callout">
         <h3><Lightbulb size={16} aria-hidden="true" /> {current.story.heading}</h3>
         <p>{current.story.body}</p>
@@ -196,9 +210,21 @@ export function CoursePage({ progress, update }: ReturnType<typeof useProgress>)
   const { active, busy } = useBilling()
   const course = courses.find(item => item.id === courseId)
   if (!course) return <><PageTitle eyebrow="CURRICULUM" title="Module unavailable" description="Choose a module from the course library." /><Link className="button primary" to="/learn">Course library <ArrowRight size={17} /></Link></>
+  const cover = courseCovers[course.id]
   return <>
     <Link className="back-link" to="/learn"><ArrowLeft size={16} /> Course library</Link>
-    <PageTitle eyebrow={course.category} title={course.title} description={course.description} />
+    {cover ? <header className="course-hero-banner">
+      <div className="course-hero-copy">
+        <p className="eyebrow">{course.category}</p>
+        <h1>{course.title}</h1>
+        <p>{course.description}</p>
+        <div className="course-hero-meta">
+          <span><BookOpen size={15} aria-hidden="true" /> {course.lessons.length} interactive lessons</span>
+          <span><Clock3 size={15} aria-hidden="true" /> {course.minutes} min · Free</span>
+        </div>
+      </div>
+      <img src={cover.src} alt={cover.alt} />
+    </header> : <PageTitle eyebrow={course.category} title={course.title} description={course.description} />}
     <section className="panel objectives"><h2>Learning objectives</h2><ul>{course.objectives.map(objective => <li key={objective}><Check size={16} />{objective}</li>)}</ul></section>
     {course.pro && !active ? <section className="panel lock-panel"><span className="progress-icon"><LockKeyhole size={23} /></span><h2>{busy === 'refresh' || busy === 'switch' ? 'Checking subscription' : 'This module requires Pro'}</h2><p>Pro includes the lessons, practical examples, and the complete quiz for this module.</p><Link to="/plans" className="button primary">View plans <ArrowUpRight size={17} /></Link></section> :
       <CourseContent key={course.id} course={course} progress={progress[course.id] ?? emptyProgress} update={updater => update(course.id, updater)} />}

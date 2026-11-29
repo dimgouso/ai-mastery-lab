@@ -198,6 +198,10 @@ test('rich free lessons offer interactive mini-labs, audience tabs, and accessib
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/learn/ai-fundamentals')
 
+  // Animated explainer pause/play control (WCAG 2.2.2)
+  await page.getByRole('button', { name: 'Pause animation' }).click()
+  await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible()
+
   // Mini-lab 1: Spot AI
   const group = page.getByRole('group', { name: 'Classify Voice-to-text dictation' })
   await group.getByRole('button', { name: 'Learned AI' }).click()
@@ -251,7 +255,7 @@ test('rich free lessons offer interactive mini-labs, audience tabs, and accessib
   await expect(page.getByText('4/4 · Complete G-C-F-R prompt', { exact: false })).toBeVisible()
 
   await page.getByRole('button', { name: 'Show examples and refine in steps' }).click()
-  await page.getByRole('button', { name: /Turn 3/ }).click()
+  await page.getByRole('button', { name: 'Turn 3 · Final polish (format & check)' }).click()
   await expect(page.getByText('Three short messages beat', { exact: false })).toBeVisible()
 
   await page.getByRole('button', { name: /Working with photos, PDFs/ }).click()
