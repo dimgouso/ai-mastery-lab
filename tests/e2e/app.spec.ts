@@ -4,17 +4,22 @@ import { expect, test } from '@playwright/test'
 test('free lessons and quiz give feedback and persist progress', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Start learning', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'What makes a system intelligent?' })).toBeVisible()
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Mark complete and continue' }).click()
-  const answers = ['Supervised classification', 'A later chargeback outcome', 'Held-out test set', 'Precision', 'Route uncertain cases to a reviewer']
+  await expect(page.getByRole('heading', { name: 'What is artificial intelligence?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Write an invitation to a picnic.', exact: true }).click()
+  await expect(page.getByText('Come along for a picnic!', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: /Write a one-sentence picnic/ }).click()
+  await expect(page.getByText('Neighbours, join us for a picnic this Sunday at noon!')).toBeVisible()
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Mark complete and continue' }).click()
+  const answers = ['Recognising the words you dictate', 'The request you type', 'Put the day and time in your request', 'Test it on new messages with known answers', 'Check the original and correct the day']
   for (const [index, answer] of answers.entries()) {
     await page.getByRole('button', { name: new RegExp(answer) }).click()
     await expect(page.getByRole('status')).toContainText('Correct')
     await page.getByRole('button', { name: index === 4 ? 'See results' : 'Next question' }).click()
   }
   await expect(page.getByRole('heading', { name: '5 of 5 correct' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Continue to Prompt Engineering' })).toHaveAttribute('href', '/learn/prompt-engineering')
   await page.reload()
-  await expect(page.getByLabel('Completed lessons')).toHaveAttribute('value', '3')
+  await expect(page.getByLabel('Completed lessons')).toHaveAttribute('value', '6')
   await expect(page.getByText('Best quiz 5/5', { exact: false })).toBeVisible()
 })
 
@@ -90,7 +95,7 @@ test('major screens render without browser errors or Axe violations', async ({ p
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-  for (const path of ['/', '/learn', '/learn/prompt-engineering', '/analytics', '/experiments', '/simulator', '/demo', '/plans', '/product/plans']) {
+  for (const path of ['/', '/learn', '/learn/ai-fundamentals', '/learn/prompt-engineering', '/analytics', '/experiments', '/simulator', '/demo', '/plans', '/product/plans']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
@@ -136,6 +141,136 @@ test('workspace switch keeps course progress, analytics, and customer tools in t
   await page.getByRole('button', { name: 'Open menu' }).click()
   await workspace.getByRole('link', { name: 'Learner' }).click()
   await expect(page.getByRole('heading', { name: 'Learning dashboard' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Learning progress' })).toContainText('1 / 18')
+  await expect(page.getByRole('region', { name: 'Learning progress' })).toContainText('1 / 24')
   await expect(navigation).toBeHidden()
+})
+
+for (const mobile of [false, true]) {
+  test('free workshop supports revision, resume and export on ' + (mobile ? 'mobile' : 'desktop'), async ({ page }) => {
+    test.setTimeout(65_000)
+    const width = mobile ? 320 : 1280
+    await page.setViewportSize({ width, height: 850 })
+    await page.emulateMedia({ colorScheme: mobile ? 'dark' : 'light' })
+    async function checkScreen() {
+      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      expect(axe.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Start free workshop' }).click()
+    await page.getByRole('button', { name: /^Draft A/ }).click()
+    await expect(page.getByRole('button', { name: 'Build your prompt' })).toBeDisabled()
+    await page.getByRole('button', { name: /^Draft B/ }).click()
+    await checkScreen()
+    await page.getByRole('button', { name: 'Build your prompt' }).click()
+    await page.getByLabel('Your task instruction').fill('Draft a concise reply to the client.')
+    await page.getByRole('button', { name: /^Estimate/ }).click()
+    await expect(page.getByRole('button', { name: 'Try the new brief' })).toBeDisabled()
+    await page.getByRole('button', { name: /^Clarify/ }).click()
+    await checkScreen()
+    await page.getByRole('button', { name: 'Try the new brief' }).click()
+    await page.getByRole('button', { name: 'The client wants an estimate.' }).click()
+    await expect(page.getByRole('button', { name: 'Save my field notes' })).toBeDisabled()
+    await page.getByRole('button', { name: /The agreed editing fee/ }).click()
+    const revision = 'Could you send the document and describe the editing scope so I can quote?'
+    await page.getByLabel('Write the reply you would send').fill(revision)
+    await page.goto('/learn')
+    await page.getByRole('link', { name: 'Resume free workshop' }).click()
+    await expect(page.getByLabel('Write the reply you would send')).toHaveValue(revision)
+    await page.getByRole('button', { name: /Compare with a worked reply/ }).click()
+    await checkScreen()
+    await page.getByRole('button', { name: 'Save my field notes' }).click()
+    await checkScreen()
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download field notes' }).click()])
+    expect(download.suggestedFilename()).toBe('ai-mastery-field-notes.txt')
+    const stream = await download.createReadStream()
+    const chunks: Buffer[] = []
+    for await (const chunk of stream!) chunks.push(Buffer.from(chunk))
+    expect(Buffer.concat(chunks).toString()).toContain(revision)
+    await page.goto('/')
+    await page.getByRole('link', { name: 'View your field notes' }).click()
+    await expect(page.getByRole('heading', { name: 'Your field notes' })).toBeVisible()
+  })
+}
+
+test('rich free lessons offer interactive mini-labs, audience tabs, and accessible disclosures', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/learn/ai-fundamentals')
+
+  // Mini-lab 1: Spot AI
+  const group = page.getByRole('group', { name: 'Classify Voice-to-text dictation' })
+  await group.getByRole('button', { name: 'Learned AI' }).click()
+  await expect(page.getByText('Spot on:', { exact: false })).toBeVisible()
+
+  // Audience tabs + keyboard navigation
+  const workTab = page.getByRole('tab', { name: 'Work & office' })
+  await workTab.click()
+  await expect(workTab).toHaveAttribute('aria-selected', 'true')
+  await workTab.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'Study & learning' })).toHaveAttribute('aria-selected', 'true')
+
+  // Glossary & technical disclosure
+  await page.getByText('Plain-English glossary (3 key terms)').click()
+  await expect(page.getByText('Generative AI', { exact: true })).toBeVisible()
+
+  // Lesson 2 mini-lab: Training bias simulator
+  await page.getByRole('button', { name: 'How does AI learn from examples?' }).click()
+  await page.getByRole('button', { name: /Diverse, balanced examples/ }).click()
+  await expect(page.getByText('Recognises school context and keeps it safe.')).toBeVisible()
+
+  // Lesson 3 mini-lab: Context window simulator
+  await page.getByRole('button', { name: /How AI chatbots actually work/ }).click()
+  await page.getByRole('button', { name: /Fresh New Chat/ }).click()
+  await expect(page.getByText('Clean desk = sharp, focused tone!', { exact: false })).toBeVisible()
+
+  // Lesson 4 mini-lab: AI modes
+  await page.getByRole('button', { name: /Picking the right AI mode/ }).click()
+  await page.getByRole('group', { name: /museum is open today/ }).getByRole('button', { name: 'Web Search' }).click()
+  await expect(page.getByText('Best pick:', { exact: false })).toBeVisible()
+
+  // Lesson 5 mini-lab: Fact & privacy check
+  await page.getByRole('button', { name: 'When should a person check the result?' }).click()
+  await page.getByRole('button', { name: /Saturday at 10:00 AM/ }).click()
+  await expect(page.getByText('Hallucination spotted!', { exact: false })).toBeVisible()
+
+  // Lesson 6 mini-lab: Scam radar
+  await page.getByRole('button', { name: /Privacy, safety & spotting AI scams/ }).click()
+  await page.getByRole('group', { name: /Urgent call sounding like your nephew/ }).getByRole('button', { name: /Red flag/ }).click()
+  await expect(page.getByText('Good call:', { exact: false })).toBeVisible()
+
+  let axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(axe.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+  // Course 2: Prompt Engineering — all 6 mini-labs
+  await page.goto('/learn/prompt-engineering')
+  await page.getByRole('button', { name: /Add Context/ }).click()
+  await page.getByRole('button', { name: /Add Format/ }).click()
+  await page.getByRole('button', { name: /Add Rules/ }).click()
+  await expect(page.getByText('4/4 · Complete G-C-F-R prompt', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Show examples and refine in steps' }).click()
+  await page.getByRole('button', { name: /Turn 3/ }).click()
+  await expect(page.getByText('Three short messages beat', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: /Working with photos, PDFs/ }).click()
+  await page.getByRole('button', { name: 'Focused multimodal prompt' }).click()
+  await expect(page.getByText('Gives a clean 6-item shortlist', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: /Use AI as a coach, tutor/ }).click()
+  await page.getByRole('button', { name: /Friendly Critic/ }).click()
+  await expect(page.getByText('Three blind spots to check', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: /Everyday workflows & knowing when NOT/ }).click()
+  await page.getByRole('group', { name: /sympathy card/ }).getByRole('button', { name: 'Keep human / pro' }).click()
+  await expect(page.getByText('Smart delegation:', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Fix weak prompts and build reusable recipes' }).click()
+  await page.getByRole('button', { name: /60-year-old beginner/ }).click()
+  await expect(page.getByText('Healthy prompt!', { exact: false })).toBeVisible()
+
+  axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(axe.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })

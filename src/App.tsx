@@ -4,6 +4,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useBilling } from './billing'
 import { PageTitle, TestBadge } from './components'
 import { CoursePage, LearningHome, useProgress } from './learning'
+import { Workshop, workshopPath } from './workshop'
 import { Plans } from './plans'
 import { ProductDemo } from './product-demo'
 import { readLocal, writeLocal } from './storage'
@@ -41,6 +42,7 @@ function AppContent() {
   return <Suspense fallback={<p className="page-loading" role="status">Loading workspace…</p>}><Routes>
     <Route path="/" element={<LearningHome progress={progress.progress} />} />
     <Route path="/learn" element={<LearningHome progress={progress.progress} library />} />
+    <Route path={workshopPath} element={<Workshop />} />
     <Route path="/learn/:courseId" element={<CoursePage {...progress} />} />
     <Route path="/analytics" element={<Analytics />} />
     <Route path="/experiments" element={<ExperimentLab />} />
@@ -82,6 +84,7 @@ export function App() {
   const routePath = location.pathname.toLowerCase().replace(/\/+$/, '') || '/'
   const productView = productNavigation.some(group => group.links.some(link => link.to === routePath))
   const groups = productView ? productNavigation : learnerNavigation
+  const inWorkshop = routePath === workshopPath
   const home = productView ? '/demo' : '/'
   const workspaceLabel = productView ? 'Product demo' : 'Learner'
   const WorkspaceIcon = productView ? PanelTop : GraduationCap
@@ -100,7 +103,7 @@ export function App() {
         {group.links.map(({ to, label, icon: Icon }) => <NavLink end={to === '/'} to={to} className="nav-link" key={to}><Icon size={17} strokeWidth={1.8} />{label}</NavLink>)}
       </div>)}</nav>
       <div className="sidebar-foot">
-        {!productView && <div className="upgrade-box"><span className="upgrade-icon"><Sparkles size={19} /></span><strong>{billing.active ? 'Pro is active' : 'Go further with Pro'}</strong><p>{billing.active ? 'Your learning path is unlocked.' : 'Unlock all six modules and advanced exercises.'}</p><Link to={billing.active ? '/learn' : '/plans'}>{billing.active ? 'Browse modules' : 'Explore Pro'} <ArrowUpRight size={15} /></Link></div>}
+        {!productView && !inWorkshop && <div className="upgrade-box"><span className="upgrade-icon"><Sparkles size={19} /></span><strong>{billing.active ? 'Pro is active' : 'Go further with Pro'}</strong><p>{billing.active ? 'Your learning path is unlocked.' : 'Unlock all six modules and advanced exercises.'}</p><Link to={billing.active ? '/learn' : '/plans'}>{billing.active ? 'Browse modules' : 'Explore Pro'} <ArrowUpRight size={15} /></Link></div>}
         <a className="profile" href="https://dimgouso.github.io/" target="_blank" rel="noreferrer"><span>DG</span><div><strong>Dimitrios Gousopoulos, PhD</strong><small>Independent portfolio project</small></div></a>
       </div>
     </aside>
@@ -109,7 +112,7 @@ export function App() {
         <div className="topbar-left"><button ref={menuButton} className="icon-button menu-button" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="sidebar" onClick={() => setMenu(!menu)}>{menu ? <X size={21} /> : <Menu size={21} />}</button>
           <WorkspaceIcon size={17} aria-hidden /><strong className="workspace-name">{workspaceLabel}</strong>
           {current && <span className="workspace-location"><ChevronRight size={13} aria-hidden />{current.label}</span>}</div>
-        <div className="topbar-right"><TestBadge /><button className="icon-button" aria-label={dark ? 'Use light mode' : 'Use dark mode'} onClick={() => setDark(!dark)}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
+        <div className="topbar-right">{!inWorkshop && <TestBadge />}<button className="icon-button" aria-label={dark ? 'Use light mode' : 'Use dark mode'} onClick={() => setDark(!dark)}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
           {productView && <Link to="/demo#customer" className="account-button" aria-label="Customer inspector"><CircleUserRound size={19} /><span>Customer inspector</span></Link>}</div>
       </div></header>
       <main className="main-content" id="main-content" ref={main} tabIndex={-1}><AppContent key={billing.userId} /></main>

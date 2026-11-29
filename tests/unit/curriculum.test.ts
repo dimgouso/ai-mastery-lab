@@ -2,10 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { courses, scoreQuiz } from '../../src/curriculum'
 
 describe('curriculum', () => {
-  it('contains six modules, two free, with 18 lessons and 30 valid questions', () => {
+  it('contains six modules, two rich free courses (6+6 lessons), 24 total lessons and 30 valid questions', () => {
     expect(courses).toHaveLength(6)
-    expect(courses.filter(course => !course.pro)).toHaveLength(2)
-    expect(courses.flatMap(course => course.lessons)).toHaveLength(18)
+    const free = courses.filter(course => !course.pro)
+    expect(free).toHaveLength(2)
+    free.forEach(course => {
+      expect(course.lessons).toHaveLength(6)
+      course.lessons.forEach(item => {
+        expect(item.labId).toBeTruthy()
+        expect(item.audienceExamples).toHaveLength(4)
+        expect(item.takeaways?.length).toBeGreaterThanOrEqual(3)
+        expect(item.glossary?.length).toBeGreaterThanOrEqual(3)
+        expect(item.furtherReading).toBeTruthy()
+      })
+    })
+    expect(courses.flatMap(course => course.lessons)).toHaveLength(24)
     const questions = courses.flatMap(course => course.questions)
     expect(questions).toHaveLength(30)
     expect(new Set(questions.map(question => question.prompt)).size).toBe(30)

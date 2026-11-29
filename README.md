@@ -35,7 +35,7 @@ To enable checkout, copy `.env.example` to `.env.local` if the local file does n
 
 | Screen | What to demonstrate |
 | --- | --- |
-| Dashboard and course library | Six modules, 18 lessons, 30 quiz questions, four Pro exercises, instant feedback, and per-identity learning progress |
+| Dashboard and course library | Six modules, 24 lessons (12 interactive free lessons with mini-labs, 4-role prompt switchers, and technical deep-dives), 30 quiz questions, a free client-brief workshop, four Pro exercises, instant feedback, and per-identity learning progress |
 | My plan / Checkout preview | Free, Pro Monthly, and Pro Annual. Live catalog prices, sandbox checkout, renewal and access status |
 | Business intelligence | Synthetic KPIs and date/channel filters. Switch to RevenueCat Test Data for the current customer's sandbox records |
 | A/B testing lab | Monthly and annual previews, proportion tests, confidence intervals, power, and revenue impact. Includes an isolated RevenueCat variant delivery demo |

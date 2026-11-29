@@ -1,11 +1,15 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Brain, ChartNoAxesCombined, Check, CircleHelp, Clock3, Crosshair, LockKeyhole, Orbit, Sparkles, SquareTerminal, Target } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Brain, ChartNoAxesCombined, Check, CircleHelp, Clock3, Crosshair, Lightbulb, LockKeyhole, Orbit, ShieldAlert, Sparkles, SquareTerminal, Target } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useBilling } from './billing'
 import { PageTitle } from './components'
 import { courses, scoreQuiz, type Course } from './curriculum'
 import { readLocal, writeLocal } from './storage'
+import { FirstConversation, fundamentalsId, LearningStart } from './first-steps'
+import { AudienceExamples, LessonLab } from './lesson-labs'
+import { WorkshopCover, workshopPath } from './workshop'
 import { exercises, Practice } from './practice'
+import './rich-lesson.css'
 
 const illustrations = [Brain, SquareTerminal, Sparkles, Orbit, ChartNoAxesCombined, Target]
 export type CourseProgress = { lessons: number[]; passed: boolean; best: number }
@@ -63,31 +67,28 @@ export function LearningHome({ progress, library = false }: { progress: Progress
   const [filter, setFilter] = useState('All modules')
   const complete = courses.filter(course => isComplete(course, progress)).length
   const lessons = courses.reduce((sum, course) => sum + (progress[course.id]?.lessons.length ?? 0), 0)
+  const totalLessons = courses.reduce((sum, course) => sum + course.lessons.length, 0)
   const next = courses.find(course => (!course.pro || active) && !isComplete(course, progress)) ?? courses[0]
   const filtered = courses.filter(course => filter === 'All modules' || (filter === 'Free' ? !course.pro : course.pro))
   return <>
     {library ? <PageTitle eyebrow="CURRICULUM" title="Course library" description="Browse six modules across AI, statistics, and product analytics." /> :
       <>
         <PageTitle eyebrow="YOUR LEARNING SPACE" title="Learning dashboard" description="Build practical skills in AI, statistics, and product analytics." />
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-art" aria-hidden="true">
-            <div className="orbit-rings"><i /><i /><i /><i /><span className="orbit-node node-a" /><span className="orbit-node node-b" /><span className="orbit-node node-c" /><span className="orbit-node node-d" /><span className="orbit-center"><Orbit size={52} strokeWidth={1.15} /></span></div>
-            <span className="hero-cross cross-a">+</span><span className="hero-cross cross-b">+</span><span className="hero-cross cross-c">+</span><span className="hero-cross cross-d">+</span>
-          </div>
-          <div className="hero-content"><p className="hero-label"><span /> THE CORE CURRICULUM</p><h2 id="hero-title">Learn AI by doing.</h2><p>Take short lessons, test your understanding, and put the concepts to work in interactive labs.</p><Link className="button hero-button" to={'/learn/' + next.id}>{lessons ? 'Continue learning' : 'Start learning'} <ArrowRight size={17} /></Link></div>
-        </section>
+        <LearningStart nextId={next.id} hasProgress={lessons > 0} />
         <section className="progress-strip" aria-label="Learning progress">
-          <div className="progress-item"><span className="progress-icon"><BookOpen size={20} /></span><div><strong>{lessons}<span> / 18</span></strong><p>Lessons completed</p></div></div>
-          <div className="progress-item"><span className="progress-icon lilac"><Crosshair size={20} /></span><div><strong>{complete}<span> / 6</span></strong><p>Modules completed</p></div></div>
-          <div className="progress-item"><span className="progress-icon wheat"><CircleHelp size={20} /></span><div><strong>{courses.filter(course => progress[course.id]?.passed).length}<span> / 6</span></strong><p>Quizzes passed</p></div></div>
+          <div className="progress-item"><span className="progress-icon"><BookOpen size={20} /></span><div><strong>{lessons}<span> / {totalLessons}</span></strong><p>Lessons completed</p></div></div>
+          <div className="progress-item"><span className="progress-icon lilac"><Crosshair size={20} /></span><div><strong>{complete}<span> / {courses.length}</span></strong><p>Modules completed</p></div></div>
+          <div className="progress-item"><span className="progress-icon wheat"><CircleHelp size={20} /></span><div><strong>{courses.filter(course => progress[course.id]?.passed).length}<span> / {courses.length}</span></strong><p>Quizzes passed</p></div></div>
         </section>
       </>}
+    {library && filter !== 'Pro' && <LearningStart nextId={next.id} hasProgress={lessons > 0} />}
     <section aria-labelledby="path-title">
       <div className="section-heading"><div><h2 id="path-title">{library ? 'Explore modules' : 'Your learning path'}</h2><p>Follow the curriculum or pick a topic to explore.</p></div>
         <div className="segmented" aria-label="Filter modules">{['All modules', 'Free', 'Pro'].map(value => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}</div>
       </div>
       <div className="course-grid">{filtered.map(course => <CourseCard course={course} key={course.id} progress={progress} premium={active} />)}</div>
     </section>
+    {filter !== 'Pro' && <WorkshopCover />}
   </>
 }
 
@@ -101,7 +102,10 @@ function Quiz({ course, onFinish }: { course: Course; onFinish: (score: number, 
   if (finished) return <section className="panel lesson-body">
     <p className="eyebrow">QUIZ RESULTS</p><h2>{result.correct} of {course.questions.length} correct</h2>
     <p>{result.passed ? 'You passed. Finish any remaining lessons to complete the module.' : 'You need four correct answers to pass. Review the explanations and try again.'}</p>
-    <button className="button primary" onClick={() => { setIndex(0); setAnswers({}); setFinished(false) }}>Retake quiz</button>
+    {course.furtherQuestions && <details className="lesson-deeper"><summary>Optional practice with technical terms</summary>{course.furtherQuestions.map(question => <details className="lesson-deeper" key={question.prompt}><summary>{question.prompt}</summary><p><strong>{question.choices[question.correct]}.</strong> {question.explanation}</p></details>)}</details>}
+    {result.passed && course.id === fundamentalsId && <Link className="button primary" to="/learn/prompt-engineering">Continue to Prompt Engineering <ArrowRight size={16} /></Link>}
+    {result.passed && course.id === 'prompt-engineering' && <Link className="button primary" to={workshopPath}>Apply this in the client workshop <ArrowRight size={16} /></Link>}
+    <button className="button secondary" onClick={() => { setIndex(0); setAnswers({}); setFinished(false) }}>Retake quiz</button>
   </section>
   return <section className="panel lesson-body">
     <p className="eyebrow">QUESTION {index + 1} OF {course.questions.length}</p><h2>{current.prompt}</h2>
@@ -122,23 +126,67 @@ function CourseContent({ course, progress, update }: { course: Course; progress:
   const firstUnread = course.lessons.findIndex((_, index) => !progress.lessons.includes(index))
   const [selected, setSelected] = useState(firstUnread < 0 ? 0 : firstUnread)
   const current = course.lessons[selected]
+  const isFirstCourse = course.id === fundamentalsId
   const exercise = exercises[course.id]
   return <div className="lesson-layout">
     <aside className="panel lesson-nav" aria-label="Module topics">
       <h2>Module contents</h2>
       {course.lessons.map((item, index) => <button key={item.title} aria-current={selected === index ? 'step' : undefined} onClick={() => setSelected(index)}>{progress.lessons.includes(index) ? <Check size={17} /> : <BookOpen size={17} />}{item.title}</button>)}
       <button aria-current={selected === course.lessons.length ? 'step' : undefined} onClick={() => setSelected(course.lessons.length)}><CircleHelp size={17} /> Module quiz {progress.passed && <Check size={15} />}</button>
+      {course.id === 'prompt-engineering' && <Link className="inline-link" to={workshopPath}><BookOpen size={16} /> Free client brief workshop</Link>}
       {exercise && <button aria-current={selected > course.lessons.length ? 'step' : undefined} onClick={() => setSelected(course.lessons.length + 1)}><Target size={17} /> Applied exercise</button>}
       <div className="lesson-nav-progress"><progress aria-label="Completed lessons" value={progress.lessons.length} max={course.lessons.length} /><small>{progress.lessons.length} of {course.lessons.length} lessons complete{progress.best > 0 && ' · Best quiz ' + progress.best + '/' + course.questions.length}</small></div>
     </aside>
-    {current ? <section className="panel lesson-body">
-      <p className="eyebrow">LESSON {selected + 1} OF {course.lessons.length}</p>
-      <h2>{current.title}</h2><p>{current.concept}</p>
+    {current ? <section className="panel lesson-body lesson-stack">
+      <div>
+        <p className="eyebrow">LESSON {selected + 1} OF {course.lessons.length}</p>
+        <h2>{current.title}</h2>
+        <p className={current.story ? 'lesson-lead' : undefined}>{current.concept}</p>
+      </div>
+      {current.story && <div className="story-callout">
+        <h3><Lightbulb size={16} aria-hidden="true" /> {current.story.heading}</h3>
+        <p>{current.story.body}</p>
+      </div>}
+      {current.howItWorks && <div className="rich-block">
+        <h3>How it works, step by step</h3>
+        <ol className="how-list">{current.howItWorks.map((step, i) => <li key={step}><span>{i + 1}</span><div>{step}</div></li>)}</ol>
+      </div>}
       <div className="example"><h3>Practical example</h3><p>{current.example}</p></div>
-      <button className="button primary" onClick={() => {
-        update(previous => ({ ...previous, lessons: [...new Set([...previous.lessons, selected])] }))
-        setSelected(selected + 1)
-      }}>{progress.lessons.includes(selected) ? 'Continue' : 'Mark complete and continue'} <ArrowRight size={17} /></button>
+      {isFirstCourse && selected === 0 && <FirstConversation />}
+      {current.labId && <LessonLab key={current.labId} labId={current.labId} />}
+      {current.audienceExamples && <AudienceExamples key={current.title} examples={current.audienceExamples} />}
+      {current.myths && <div className="rich-block">
+        <h3>Common myths vs. reality</h3>
+        <div className="myth-grid">{current.myths.map(item => <div className="myth-card" key={item.myth}>
+          <span className="myth-label">Myth</span>
+          <p>{item.myth}</p>
+          <span className="reality-label">Reality</span>
+          <p>{item.reality}</p>
+        </div>)}</div>
+      </div>}
+      {current.safetyTip && <div className="safety-callout" role="note">
+        <ShieldAlert size={18} aria-hidden="true" />
+        <p>{current.safetyTip}</p>
+      </div>}
+      {current.takeaways && <div className="rich-block">
+        <h3>Key takeaways</h3>
+        <ul className="takeaway-list">{current.takeaways.map(point => <li key={point}><Check size={16} aria-hidden="true" /><span>{point}</span></li>)}</ul>
+      </div>}
+      {current.glossary && <details className="lesson-deeper">
+        <summary>Plain-English glossary ({current.glossary.length} key terms)</summary>
+        <dl className="glossary-list">{current.glossary.map(item => <div key={item.term}><dt>{item.term}</dt><dd>{item.plain}</dd></div>)}</dl>
+      </details>}
+      {current.furtherReading && <details className="lesson-deeper">
+        <summary>Explore further (Technical) · {current.furtherReading.title}</summary>
+        <p>{current.furtherReading.concept}</p>
+        <p>{current.furtherReading.example}</p>
+      </details>}
+      <div>
+        <button className="button primary" onClick={() => {
+          update(previous => ({ ...previous, lessons: [...new Set([...previous.lessons, selected])] }))
+          setSelected(selected + 1)
+        }}>{progress.lessons.includes(selected) ? 'Continue' : 'Mark complete and continue'} <ArrowRight size={17} aria-hidden="true" /></button>
+      </div>
     </section> : exercise && selected > course.lessons.length ? <Practice exercise={exercise} /> : <Quiz course={course} onFinish={(best, passed) => update(previous => ({ ...previous, best: Math.max(previous.best, best), passed: previous.passed || passed }))} />}
   </div>
 }
