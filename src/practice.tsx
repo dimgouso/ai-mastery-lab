@@ -12,6 +12,33 @@ type Exercise = {
   explanation: string
 }
 export const exercises: Record<string, Exercise> = {
+  'study-languages-research': {
+    title: 'Design a weekly active-recall study cadence',
+    task: 'You have 120 key exam concepts to master over 4 weeks. Spending 100% of time re-reading yields ~25% recall, while AI active-recall quizzes yield ~75% recall. Set the share of study minutes spent on active recall so expected retention reaches at least 60%.',
+    input: { label: 'Active-recall share', initial: 30, max: 100, suffix: '%' },
+    output: value => ['Estimated retention', pct(0.25 * (1 - value / 100) + 0.75 * (value / 100))],
+    target: value => value >= 70,
+    hint: 'Blended retention is 25% × passive share + 75% × active share. Try raising active recall to 70% or higher.',
+    explanation: 'At 70%+ active recall (flashcards, Socratic quizzing, and explaining concepts back in your own words), retention jumps above 60% in the same total study hours.',
+  },
+  'office-spreadsheets-pdfs': {
+    title: 'Budget AI review time for monthly vendor invoices',
+    task: 'An operations team reconciles 60 vendor PDFs per month. Manual extraction takes 15 minutes each. AI extracts line items in 2 minutes per PDF. Pick a human spot-check budget per PDF that saves at least 10 hours (600 minutes) while leaving at least 2 minutes of review per invoice.',
+    input: { label: 'Human verification per PDF', initial: 5, max: 15, suffix: 'min' },
+    output: value => ['Monthly time saved', number((15 - 2 - value) * 60) + ' min'],
+    target: value => value >= 2 && (15 - 2 - value) * 60 >= 600,
+    hint: 'Each PDF saves (15 − 2 − review) minutes. Multiply by 60 invoices and aim for at least 600 minutes saved with ≥ 2 min review.',
+    explanation: 'Spending 2–3 minutes checking totals, tax IDs, and due dates saves 10–11 hours every month while preventing silent extraction errors.',
+  },
+  'small-business-marketing': {
+    title: 'Balance AI content speed with human brand editing',
+    task: 'A solo founder publishes 12 posts and newsletters a month. Writing from scratch takes 90 minutes each; AI drafting takes 15 minutes. Choose an editing budget per piece that keeps total monthly production under 8 hours (480 minutes) while giving at least 15 minutes of human voice polish per piece.',
+    input: { label: 'Human edit time per piece', initial: 40, max: 75, suffix: 'min' },
+    output: value => ['Total monthly hours', (((15 + value) * 12) / 60).toFixed(1) + ' hrs'],
+    target: value => value >= 15 && (15 + value) * 12 <= 480,
+    hint: 'Total monthly minutes = 12 × (15 + edit time). Stay at or below 480 minutes (8 hours) with at least 15 minutes of polish.',
+    explanation: 'Spending 15–25 minutes adding real customer stories and checking facts keeps your brand unmistakably human while cutting monthly production time in half.',
+  },
   'generative-ai': {
     title: 'Budget time for human review',
     task: 'A team prepares 40 reports each week. A manual report takes 25 minutes. AI drafts take 6 minutes each. Choose a review budget that saves at least 6 hours, while giving reviewers at least 8 minutes per report.',

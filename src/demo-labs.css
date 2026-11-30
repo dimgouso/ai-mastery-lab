@@ -444,3 +444,393 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ==========================================================================
+   Advanced RevenueCat Showcase (Tour Hero, Targeting, Customer Center, API v2)
+   ========================================================================== */
+.demo-hero-banner {
+  padding: clamp(22px, 2.8vw, 34px);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 88% 16%, rgba(124, 58, 237, 0.28), transparent 46%),
+    radial-gradient(circle at 10% 90%, rgba(5, 150, 105, 0.2), transparent 44%),
+    linear-gradient(145deg, #090b11 0%, #111629 58%, #0c0f1b 100%);
+  border: 1px solid #262e4d;
+  color: #f4f6fc;
+  display: grid;
+  gap: 20px;
+  box-shadow: 0 16px 40px rgba(9, 11, 17, 0.22);
+}
+
+.demo-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.demo-hero-head h2 {
+  color: #ffffff;
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2.15rem);
+  margin: 10px 0 6px;
+}
+
+.demo-hero-sub {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+
+.demo-hero-sub code {
+  color: #c7d2fe;
+}
+
+.demo-tour-meter {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(165, 180, 252, 0.26);
+  text-align: center;
+  min-width: 112px;
+}
+
+.demo-tour-meter strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: #34d399;
+  line-height: 1.1;
+}
+
+.demo-tour-meter span {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+}
+
+.demo-tour-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.demo-tour-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-tour-card.is-done {
+  border-color: rgba(52, 211, 153, 0.52);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.demo-tour-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.demo-tour-check {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e0e7ff;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 760;
+  display: grid;
+  place-items: center;
+}
+
+.demo-tour-check[aria-pressed='true'] {
+  background: #059669;
+  border-color: #34d399;
+  color: #ffffff;
+}
+
+.demo-tour-card strong {
+  font-size: 0.88rem;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.demo-tour-card p {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.demo-tour-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+.demo-tour-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Targeting Simulator */
+.targeting-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin-bottom: 16px;
+}
+
+.targeting-group {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.targeting-group .webhook-pills {
+  margin-bottom: 0;
+}
+
+.targeting-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rule-stack {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.rule-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.rule-row.is-matched {
+  background: var(--accent-faint);
+  border-color: var(--accent);
+}
+
+.rule-prio {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.rule-row strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.rule-row small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* Customer Center Preview */
+.cc-sheet {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--strong-line);
+  background: var(--bg);
+  display: grid;
+  gap: 12px;
+}
+
+.cc-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cc-sheet-head strong {
+  font-size: 0.96rem;
+  color: var(--text);
+}
+
+.cc-plan-chip {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-faint);
+  color: var(--accent);
+}
+
+.cc-flow {
+  display: grid;
+  gap: 12px;
+}
+
+.cc-prompt {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cc-offer-box {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  display: grid;
+  gap: 8px;
+}
+
+.cc-offer-badge {
+  width: fit-content;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--accent-faint);
+  color: var(--accent);
+}
+
+.cc-offer-box strong {
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.cc-offer-box p {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Cross-Platform Identity & API v2 */
+.identity-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.cross-flow-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.cross-node {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+}
+
+.cross-node.is-accent {
+  background: var(--accent-faint);
+  border-color: var(--accent);
+}
+
+.cross-node svg {
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.cross-node strong {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.cross-node small {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.cross-arrow {
+  color: var(--muted);
+}
+
+.webhook-action-box.is-guard {
+  border-left-color: var(--accent);
+}
+
+.api-key-boundary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background: var(--accent-faint);
+  border: 1px solid var(--strong-line);
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.api-key-boundary svg {
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.api-note {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 960px) {
+  .demo-tour-grid,
+  .targeting-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .demo-tour-grid,
+  .targeting-controls,
+  .cross-flow-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .cross-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}

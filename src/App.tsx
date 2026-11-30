@@ -38,7 +38,7 @@ function Brand({ home }: { home: string }) {
       <span className="brand-icon" aria-hidden="true"><Orbit size={20} strokeWidth={1.7} /></span>
       <span className="brand-text">
         <strong>AI Mastery Lab</strong>
-        <small>Editorial Studio</small>
+        <small>AI University</small>
       </span>
     </Link>
   )
@@ -78,7 +78,7 @@ export function App() {
 
   useEffect(() => {
     setMenu(false)
-    if (location.hash === '#setup' || location.hash === '#customer') document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
     else window.scrollTo({ top: 0 })
     if (!firstRender.current) main.current?.focus({ preventScroll: true })
     firstRender.current = false
@@ -164,15 +164,12 @@ export function App() {
         {!productView && !inWorkshop && (
           <div className="footer-cta">
             <Sparkles size={15} aria-hidden="true" />
-            <span>{billing.active ? 'Pro is active — all six modules unlocked.' : 'Ready to go deeper? Unlock all six modules with Pro.'}</span>
+            <span>{billing.active ? 'Pro is active — all 13 modules unlocked.' : 'Ready to go deeper? Unlock all 13 modules with Pro.'}</span>
             <Link to={billing.active ? '/learn' : '/plans'}>{billing.active ? 'Browse modules' : 'Explore Pro'} <ArrowUpRight size={14} aria-hidden="true" /></Link>
           </div>
         )}
         <p className="footer-author">
-          Independent portfolio by{' '}
-          <a href="https://dimgouso.github.io/" target="_blank" rel="noreferrer">
-            Dimitrios Gousopoulos, PhD <ArrowUpRight size={13} aria-hidden="true" />
-          </a>
+          © AI Mastery Lab · Built for everyday AI fluency
         </p>
       </div>
     </footer>

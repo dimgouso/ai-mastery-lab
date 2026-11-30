@@ -13,6 +13,9 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { AudienceExample, AudienceId, LabId } from './curriculum'
+import { ExtraLessonLab } from './extra-labs'
+import type { ExtraLabId } from './extra-visuals'
+import { ProLessonLab, proLabIds, type ProLabId } from './pro-interactive'
 import { readSavedGoal } from './growth'
 
 const audienceIcons: Record<AudienceId, typeof Home> = {
@@ -842,7 +845,249 @@ export function LessonLab({ labId }: { labId: LabId }) {
       return <DelegateCheckLab />
     case 'prompt-doctor':
       return <PromptDoctorLab />
+    case 'agent-loop':
+      return <AgentLoopLab />
+    case 'context-stack':
+      return <ContextStackLab />
+    case 'automation-flow':
+      return <AutomationFlowLab />
+    case 'vibe-builder':
+      return <VibeBuilderLab />
+    default:
+      return proLabIds.has(labId) ? <ProLessonLab labId={labId as ProLabId} /> : <ExtraLessonLab labId={labId as ExtraLabId} />
   }
+}
+
+/* --------------------------------------------------------------------------
+   Mini-Lab 13: Chatbot or AI Agent? (Course 3, Lesson 1)
+   -------------------------------------------------------------------------- */
+const agentTasks = [
+  {
+    id: 'bday',
+    task: 'Write a 2-sentence birthday text to your cousin.',
+    best: 'chatbot' as const,
+    explanation: 'A single fast reply is all you need — no multi-step tools or planning required.',
+  },
+  {
+    id: 'dishwashers',
+    task: 'Search live reviews for 3 quiet dishwashers under €600, extract decibel ratings, and build a table.',
+    best: 'agent' as const,
+    explanation: 'Multi-step planning + live web search + structured synthesis is a classic agentic task.',
+  },
+  {
+    id: 'briefing',
+    task: 'Read attached call notes, look up the client’s latest public announcement, and draft a pre-meeting brief for approval.',
+    best: 'agent' as const,
+    explanation: 'Combines file reading, live lookup, drafting, and a safe human approval checkpoint.',
+  },
+]
+
+function AgentLoopLab() {
+  const [picks, setPicks] = useState<Record<string, 'chatbot' | 'agent'>>({})
+
+  return (
+    <section className="rich-block mini-lab" aria-labelledby="lab-agent-loop">
+      <div className="rich-block-head">
+        <p className="eyebrow">INTERACTIVE MINI-LAB</p>
+        <h3 id="lab-agent-loop">Quick Chatbot reply or Multi-Step AI Agent?</h3>
+        <p className="rich-sub">Choose which approach fits each task best.</p>
+      </div>
+      <div className="lab-grid-list">
+        {agentTasks.map(item => {
+          const picked = picks[item.id]
+          const correct = picked === item.best
+          return (
+            <div className="mini-lab-row" key={item.id}>
+              <div><strong>{item.task}</strong></div>
+              <div className="mini-lab-actions" role="group" aria-label={`Choose approach for: ${item.task.slice(0, 40)}`}>
+                <button type="button" aria-pressed={picked === 'chatbot'} onClick={() => setPicks(p => ({ ...p, [item.id]: 'chatbot' }))}>
+                  Quick Chatbot
+                </button>
+                <button type="button" aria-pressed={picked === 'agent'} onClick={() => setPicks(p => ({ ...p, [item.id]: 'agent' }))}>
+                  Multi-Step Agent
+                </button>
+              </div>
+              {picked && (
+                <p className={'mini-lab-note ' + (correct ? 'is-good' : 'is-warn')} role="status">
+                  <strong>{correct ? 'Spot on:' : 'Look closer:'}</strong> {item.explanation}
+                </p>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+   Mini-Lab 14: Project Instructions Builder (Course 3, Lesson 2)
+   -------------------------------------------------------------------------- */
+function ContextStackLab() {
+  const [opts, setOpts] = useState({ plain: true, grounded: true, ask: true })
+  const lines = [
+    'Project standing instructions:',
+    opts.plain ? '- Always write in clear, everyday English and keep answers concise (bullets over long essays).' : '',
+    opts.grounded ? '- Rely strictly on the notes and PDFs attached in this Project; quote section names when possible.' : '',
+    opts.ask ? '- If a date, name, or budget is missing, ask me first or mark it [TBD] instead of guessing.' : '',
+  ].filter(Boolean)
+  const text = lines.join('\n')
+
+  return (
+    <section className="rich-block mini-lab" aria-labelledby="lab-context-stack">
+      <div className="rich-block-head">
+        <p className="eyebrow">INTERACTIVE MINI-LAB</p>
+        <h3 id="lab-context-stack">Assemble your reusable Project Instructions</h3>
+        <p className="rich-sub">Toggle the guardrails you want, then copy and paste once into ChatGPT Projects or Claude Projects.</p>
+      </div>
+      <div className="builder-toggles" role="group" aria-label="Select standing project rules">
+        <button type="button" aria-pressed={opts.plain} onClick={() => setOpts(o => ({ ...o, plain: !o.plain }))}>
+          {opts.plain ? <Check size={14} aria-hidden="true" /> : <Wand2 size={14} aria-hidden="true" />} Plain &amp; concise tone
+        </button>
+        <button type="button" aria-pressed={opts.grounded} onClick={() => setOpts(o => ({ ...o, grounded: !o.grounded }))}>
+          {opts.grounded ? <Check size={14} aria-hidden="true" /> : <Wand2 size={14} aria-hidden="true" />} Stick to attached files
+        </button>
+        <button type="button" aria-pressed={opts.ask} onClick={() => setOpts(o => ({ ...o, ask: !o.ask }))}>
+          {opts.ask ? <Check size={14} aria-hidden="true" /> : <Wand2 size={14} aria-hidden="true" />} Never guess missing facts
+        </button>
+      </div>
+      <div className="prompt-card" aria-live="polite">
+        <div className="prompt-card-top">
+          <span>Ready to paste into your Project Settings</span>
+          <CopyButton text={text} context="project instructions" />
+        </div>
+        <pre>{text}</pre>
+      </div>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+   Mini-Lab 15: Safe Automation Destination Picker (Course 3, Lesson 3)
+   -------------------------------------------------------------------------- */
+const autoScenarios = [
+  {
+    id: 'inbound',
+    label: 'New customer inquiry form → AI drafts reply',
+    options: [
+      { label: 'Save to Gmail Drafts for a 10-second human review', safe: true, note: 'Smart! You save 90% of typing time while catching any edge case before it reaches a customer.' },
+      { label: 'Auto-email the customer immediately without reading', safe: false, note: 'Risky for a brand-new flow — one misread question or invented price harms trust.' },
+    ],
+  },
+  {
+    id: 'calendar',
+    label: 'Sunday 7 PM calendar trigger → AI summarises next week',
+    options: [
+      { label: 'Send a private 6-line summary email to yourself', safe: true, note: 'Ideal low-risk automation — private, read-only, and immediately helpful every week.' },
+      { label: 'Auto-cancel overlapping meetings on everyone’s calendar', safe: false, note: 'Never let an unattended automation delete or cancel events for other people!' },
+    ],
+  },
+]
+
+function AutomationFlowLab() {
+  const [picks, setPicks] = useState<Record<string, number>>({})
+
+  return (
+    <section className="rich-block mini-lab" aria-labelledby="lab-automation-flow">
+      <div className="rich-block-head">
+        <p className="eyebrow">INTERACTIVE MINI-LAB</p>
+        <h3 id="lab-automation-flow">Pick the safest destination for each automation</h3>
+        <p className="rich-sub">See how smart human-in-the-loop checkpoints keep no-code automations stress-free.</p>
+      </div>
+      <div className="lab-grid-list">
+        {autoScenarios.map(sc => {
+          const picked = picks[sc.id]
+          const chosen = picked !== undefined ? sc.options[picked] : null
+          return (
+            <div className="doctor-case" key={sc.id}>
+              <strong>{sc.label}</strong>
+              <div className="clickable-lines" role="group" aria-label={`Choose destination for ${sc.label}`}>
+                {sc.options.map((opt, idx) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    aria-pressed={picked === idx}
+                    className={picked === idx ? (opt.safe ? 'is-good' : 'is-warn') : ''}
+                    onClick={() => setPicks(p => ({ ...p, [sc.id]: idx }))}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {chosen && (
+                <p className={'mini-lab-note ' + (chosen.safe ? 'is-good' : 'is-warn')} role="status">
+                  <strong>{chosen.safe ? 'Safe workflow:' : 'High risk:'}</strong> {chosen.note}
+                </p>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+   Mini-Lab 16: Safe to Vibe-Code Check (Course 3, Lesson 4)
+   -------------------------------------------------------------------------- */
+const vibeCases = [
+  {
+    id: 'scaler',
+    title: 'A personal Recipe Scaler & cooking checklist saved locally in your browser',
+    safe: true,
+    note: 'Perfect for vibe coding! Zero private database, zero payments, immediately useful.',
+  },
+  {
+    id: 'clinic',
+    title: 'A public clinic portal storing patient medical files and passwords',
+    safe: false,
+    note: 'Needs professional security engineering & legal compliance — never ship unreviewed vibe-coded health/auth apps.',
+  },
+  {
+    id: 'quiz-app',
+    title: 'A French vocabulary flashcard trainer for your upcoming trip',
+    safe: true,
+    note: 'Awesome weekend mini-tool! Describe 3 simple features, test on mobile, and enjoy.',
+  },
+]
+
+function VibeBuilderLab() {
+  const [picks, setPicks] = useState<Record<string, boolean>>({})
+
+  return (
+    <section className="rich-block mini-lab" aria-labelledby="lab-vibe-builder">
+      <div className="rich-block-head">
+        <p className="eyebrow">INTERACTIVE MINI-LAB</p>
+        <h3 id="lab-vibe-builder">Safe to vibe-code or call a pro developer?</h3>
+        <p className="rich-sub">Check your instincts on three real mini-app ideas.</p>
+      </div>
+      <div className="lab-grid-list">
+        {vibeCases.map(item => {
+          const picked = picks[item.id]
+          const answered = picked !== undefined
+          const right = picked === item.safe
+          return (
+            <div className="mini-lab-row" key={item.id}>
+              <div><strong>{item.title}</strong></div>
+              <div className="mini-lab-actions" role="group" aria-label={`Evaluate vibe coding safety for: ${item.title.slice(0, 40)}`}>
+                <button type="button" aria-pressed={picked === true} onClick={() => setPicks(p => ({ ...p, [item.id]: true }))}>
+                  Safe to vibe-code
+                </button>
+                <button type="button" aria-pressed={picked === false} onClick={() => setPicks(p => ({ ...p, [item.id]: false }))}>
+                  Call a pro developer
+                </button>
+              </div>
+              {answered && (
+                <p className={'mini-lab-note ' + (right ? 'is-good' : 'is-warn')} role="status">
+                  <strong>{right ? 'Right call:' : 'Think about risk:'}</strong> {item.note}
+                </p>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
 }
 
 /* --------------------------------------------------------------------------

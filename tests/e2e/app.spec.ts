@@ -52,7 +52,7 @@ test('mobile navigation, filtering, and theme work without horizontal scrolling'
   await nav.getByRole('link', { name: 'Course library' }).click()
   await expect(nav).toBeHidden()
   await page.getByRole('button', { name: 'Free', exact: true }).click()
-  await expect(page.locator('article')).toHaveCount(2)
+  await expect(page.locator('article')).toHaveCount(6)
   await page.getByRole('button', { name: 'Use dark mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
@@ -95,7 +95,7 @@ test('major screens render without browser errors or Axe violations', async ({ p
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-  for (const path of ['/', '/learn', '/learn/ai-fundamentals', '/learn/prompt-engineering', '/analytics', '/experiments', '/simulator', '/demo', '/plans', '/product/plans']) {
+  for (const path of ['/', '/learn', '/learn/ai-fundamentals', '/learn/prompt-engineering', '/learn/ai-agents-building', '/learn/everyday-life-admin', '/learn/ai-privacy-security', '/learn/career-interviews-meetings', '/analytics', '/experiments', '/simulator', '/demo', '/plans', '/product/plans']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
@@ -141,7 +141,7 @@ test('workspace switch keeps course progress, analytics, and customer tools in t
   await page.getByRole('button', { name: 'Open menu' }).click()
   await workspace.getByRole('link', { name: 'Learner' }).click()
   await expect(page.getByRole('heading', { name: 'Learning dashboard' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Learning progress' })).toContainText('1 / 24')
+  await expect(page.getByRole('region', { name: 'Learning progress' })).toContainText('1 / 49')
   await expect(navigation).toBeHidden()
 })
 
@@ -193,38 +193,58 @@ for (const mobile of [false, true]) {
   })
 }
 
-test('rich free lessons offer interactive mini-labs, audience tabs, and accessible disclosures', async ({ page }) => {
+test('rich free lessons offer guided step-by-step cards, 60s Shorts, interactive mini-labs, audience tabs, and accessible disclosures', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ colorScheme: 'dark' })
+
+  // Dashboard stays focused (short videos live inside lessons only)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /Watch & apply in under a minute/ })).toHaveCount(0)
+
   await page.goto('/learn/ai-fundamentals')
 
-  // Animated explainer pause/play control (WCAG 2.2.2)
+  // Guided step-by-step card mode is active by default
+  await expect(page.getByText('Card 1 of 5')).toBeVisible()
+
+  // Animated explainer pause/play control (WCAG 2.2.2) on Card 1
   await page.getByRole('button', { name: 'Pause animation' }).click()
   await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible()
+
+  // Step through Guided Cards to Card 3 (Mini-lab)
+  await page.getByRole('button', { name: /Next card: 2\./ }).click()
+  await expect(page.getByText('Card 2 of 5')).toBeVisible()
+  await page.getByRole('button', { name: /Next card: 3\./ }).click()
+  await expect(page.getByText('Card 3 of 5')).toBeVisible()
 
   // Mini-lab 1: Spot AI
   const group = page.getByRole('group', { name: 'Classify Voice-to-text dictation' })
   await group.getByRole('button', { name: 'Learned AI' }).click()
   await expect(page.getByText('Spot on:', { exact: false })).toBeVisible()
 
-  // Audience tabs + keyboard navigation
+  // Card 4: Audience tabs + keyboard navigation
+  await page.getByRole('button', { name: '4. Your prompts', exact: true }).click()
   const workTab = page.getByRole('tab', { name: 'Work & office' })
   await workTab.click()
   await expect(workTab).toHaveAttribute('aria-selected', 'true')
   await workTab.press('ArrowRight')
   await expect(page.getByRole('tab', { name: 'Study & learning' })).toHaveAttribute('aria-selected', 'true')
 
-  // Glossary & technical disclosure
+  // Card 5: Glossary & technical disclosure
+  await page.getByRole('button', { name: '5. Wrap-up', exact: true }).click()
   await page.getByText('Plain-English glossary (3 key terms)').click()
   await expect(page.getByText('Generative AI', { exact: true })).toBeVisible()
+
+  // Switch to Full page view for fast verification of remaining mini-labs + embedded Shorts
+  await page.getByRole('button', { name: 'Full page' }).click()
 
   // Lesson 2 mini-lab: Training bias simulator
   await page.getByRole('button', { name: 'How does AI learn from examples?' }).click()
   await page.getByRole('button', { name: /Diverse, balanced examples/ }).click()
   await expect(page.getByText('Recognises school context and keeps it safe.')).toBeVisible()
 
-  // Lesson 3 mini-lab: Context window simulator
+  // Lesson 3 mini-lab: Context window simulator + embedded Short
   await page.getByRole('button', { name: /How AI chatbots actually work/ }).click()
+  await expect(page.getByRole('heading', { name: 'Organise chats & files cleanly with Projects' })).toBeVisible()
   await page.getByRole('button', { name: /Fresh New Chat/ }).click()
   await expect(page.getByText('Clean desk = sharp, focused tone!', { exact: false })).toBeVisible()
 
@@ -238,8 +258,9 @@ test('rich free lessons offer interactive mini-labs, audience tabs, and accessib
   await page.getByRole('button', { name: /Saturday at 10:00 AM/ }).click()
   await expect(page.getByText('Hallucination spotted!', { exact: false })).toBeVisible()
 
-  // Lesson 6 mini-lab: Scam radar
+  // Lesson 6 mini-lab: Scam radar + embedded Security Short
   await page.getByRole('button', { name: /Privacy, safety & spotting AI scams/ }).click()
+  await expect(page.getByRole('heading', { name: 'See every device logged into your ChatGPT' })).toBeVisible()
   await page.getByRole('group', { name: /Urgent call sounding like your nephew/ }).getByRole('button', { name: /Red flag/ }).click()
   await expect(page.getByText('Good call:', { exact: false })).toBeVisible()
 
@@ -249,6 +270,7 @@ test('rich free lessons offer interactive mini-labs, audience tabs, and accessib
 
   // Course 2: Prompt Engineering — all 6 mini-labs
   await page.goto('/learn/prompt-engineering')
+  await page.getByRole('button', { name: 'Full page' }).click()
   await page.getByRole('button', { name: /Add Context/ }).click()
   await page.getByRole('button', { name: /Add Format/ }).click()
   await page.getByRole('button', { name: /Add Rules/ }).click()
@@ -278,10 +300,47 @@ test('rich free lessons offer interactive mini-labs, audience tabs, and accessib
   expect(axe.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 
-  // PLG Goal Matcher personalisation persists into lesson role tabs
+  // Course 3: AI Agents & Building with AI (No Code) — all 4 mini-labs + embedded Claude Memory Short
+  await page.goto('/learn/ai-agents-building')
+  await page.getByRole('button', { name: 'Full page' }).click()
+  await page.getByRole('group', { name: /Search live reviews/ }).getByRole('button', { name: 'Multi-Step Agent' }).click()
+  await expect(page.getByText('Spot on:', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: /Context engineering/ }).click()
+  await expect(page.getByRole('heading', { name: 'Control how Claude remembers context across chats' })).toBeVisible()
+  await page.getByRole('button', { name: 'Never guess missing facts' }).click()
+  await expect(page.getByText('Project standing instructions:', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: /No-code automations/ }).click()
+  await page.getByRole('button', { name: /Save to Gmail Drafts/ }).click()
+  await expect(page.getByText('Safe workflow:', { exact: false })).toBeVisible()
+
+  await page.getByRole('button', { name: /Vibe coding/ }).click()
+  await page.getByRole('group', { name: /public clinic portal/ }).getByRole('button', { name: 'Call a pro developer' }).click()
+  await expect(page.getByText('Right call:', { exact: false })).toBeVisible()
+
+  axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(axe.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+  // Course 4–6 spot checks: Everyday Life, Privacy & Security, Career & Meetings
+  await page.goto('/learn/everyday-life-admin')
+  await page.getByRole('button', { name: 'Full page' }).click()
+  await expect(page.getByRole('heading', { name: 'Top free AI tools that actually save hours' })).toBeVisible()
+  await page.getByRole('button', { name: /Plan 4 dinners under 25 min/ }).click()
+  await expect(page.getByText('Spot on:', { exact: false })).toBeVisible()
+
+  await page.goto('/learn/ai-privacy-security')
+  await page.getByRole('button', { name: 'Full page' }).click()
+  await expect(page.getByRole('heading', { name: 'Turn off ChatGPT model training on your chats' })).toBeVisible()
+  await page.getByRole('button', { name: /switch OFF/ }).click()
+  await expect(page.getByText('Smart privacy:', { exact: false })).toBeVisible()
+
+  // PLG Goal Matcher personalisation persists into new Career & Meetings role tabs
   await page.goto('/')
   await page.getByRole('button', { name: 'Save hours at work' }).click()
-  await page.getByRole('link', { name: /Jump to Prompt Engineering/ }).click()
+  await page.getByRole('link', { name: /Start Career & Meetings/ }).click()
+  await page.getByRole('button', { name: '4. Your prompts', exact: true }).click()
   await expect(page.getByRole('tab', { name: 'Work & office' })).toHaveAttribute('aria-selected', 'true')
 })
 
@@ -296,6 +355,29 @@ test('product demo provides health check, saved identities, SDK log, webhook sim
   // 1-click saved identity history grows when creating a new demo customer
   await page.getByRole('button', { name: 'New demo customer' }).click()
   await expect(page.getByRole('group', { name: 'Recent demo identities' }).getByRole('button')).toHaveCount(2)
+
+  // 2-Minute Reviewer Guided Tour
+  await expect(page.getByRole('heading', { name: 'Full-stack subscription lifecycle, live in one sandbox.' })).toBeVisible()
+  await page.getByRole('button', { name: /Mark step 02 complete/ }).click()
+  await expect(page.getByText('1 / 4')).toBeVisible()
+
+  // Targeting & Placements rule engine
+  await page.getByRole('button', { name: 'exit_offer', exact: true }).click()
+  await expect(page.getByText('Resolved Offering · ofr_winback_annual_30')).toBeVisible()
+  await page.getByRole('button', { name: 'pro_course_gate', exact: true }).click()
+  await page.getByRole('button', { name: 'Greece / EU', exact: true }).click()
+  await expect(page.getByText('Resolved Offering · ofr_web_eu_eur_localized')).toBeVisible()
+
+  // Customer Center churn deflection
+  await page.getByRole('button', { name: /Apply 50% off/ }).click()
+  await expect(page.getByText('CHURN_DEFLECTED_OFFER_ACCEPTED')).toBeVisible()
+
+  // Cross-Platform Identity & REST API v2 explorer
+  await page.getByRole('button', { name: 'Keep with original App User ID' }).click()
+  await expect(page.getByText('Never transfers purchases between App User IDs', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: 'REST API v2' }).click()
+  await page.getByRole('button', { name: 'POST Grant Entitlement' }).click()
+  await expect(page.getByText('actions/grant_entitlement', { exact: false }).first()).toBeVisible()
 
   // Webhook lifecycle simulator
   await page.getByRole('button', { name: /Billing issue/ }).click()

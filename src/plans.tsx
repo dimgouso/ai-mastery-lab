@@ -6,17 +6,17 @@ import { CustomerStatus, Notice, PageTitle, SetupNotice } from './components'
 import { PlansConversionSection } from './growth'
 
 const freeBenefits = [
-  '12 interactive lessons across 2 core courses',
-  '12 animated visual explainers & hands-on mini-labs',
-  '4-role copy-paste prompt library & cheat sheet',
-  'Free Client Reply Workshop with exportable notes',
+  '28 guided interactive lessons across 6 free courses',
+  '28 interactive visual explainers & hands-on mini-labs',
+  '17 original 60-second vertical video walkthroughs',
+  'Everyday Life, Privacy, Career, Agents & Client Workshop',
 ]
 
 const proBenefits = [
-  'Everything in Free (all 12 lessons, mini-labs & workshop)',
-  '4 Pro modules: GenAI Workflows, Statistics, Analytics & Strategy',
-  '4 applied hands-on exercises with real scenarios',
-  'Full 30-question mastery track & progress persistence',
+  'Everything in Free (all 28 lessons, 17 Shorts & workshop)',
+  '7 Pro modules: Study & Research, Office/Excel, Small Business & Analytics',
+  '7 applied hands-on exercises with real scenarios',
+  'Full 65-question mastery track & progress persistence',
 ]
 
 export function Plans({ productDemo = false }: { productDemo?: boolean }) {
@@ -43,7 +43,7 @@ export function Plans({ productDemo = false }: { productDemo?: boolean }) {
     {
       name: 'Pro Monthly',
       badge: 'Flexible access',
-      description: 'Unlock all six modules and applied exercises month by month.',
+      description: 'Unlock all 13 modules and 7 applied exercises month by month.',
       period: 'month',
       subnote: 'Cancel anytime in sandbox preview',
       pkg: billing.offering?.monthly,
@@ -62,7 +62,7 @@ export function Plans({ productDemo = false }: { productDemo?: boolean }) {
     <PageTitle
       eyebrow="SUBSCRIPTION"
       title={productDemo ? 'Checkout preview' : 'My plan'}
-      description={productDemo ? 'Run a RevenueCat Test Store transaction and inspect the result.' : 'Start free forever with 12 interactive lessons — upgrade to Pro when you are ready for applied workflows and analytics.'}
+      description={productDemo ? 'Run a RevenueCat Test Store transaction and inspect the result.' : 'Start free forever with 28 interactive lessons and 17 video Shorts — upgrade to Pro when you are ready for office, business, research, and analytics tracks.'}
     >
       <CustomerStatus />
     </PageTitle>
@@ -94,7 +94,7 @@ export function Plans({ productDemo = false }: { productDemo?: boolean }) {
         </article>
       ))}
     </div>
-    {!testStoreEnabled && (productDemo ? <SetupNotice /> : <Notice>Test checkout is currently unavailable. The two free modules are ready to use.</Notice>)}
+    {!testStoreEnabled && (productDemo ? <SetupNotice /> : <Notice>Test checkout is currently unavailable. All six free modules are ready to use.</Notice>)}
     {billing.notice && <Notice kind={billing.notice.kind}>{billing.notice.text}</Notice>}
     {billing.catalogError && <Notice kind="error">{productDemo ? billing.catalogError : 'Plans could not be loaded. Refresh subscription status and try again.'}</Notice>}
     {billing.customerError && <Notice kind="error">{billing.customerError}</Notice>}

@@ -4,10 +4,52 @@
   grid-template-columns: 1.35fr minmax(200px, 0.75fr);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-top: 2.5px solid var(--text);
-  border-radius: 6px;
+  border-top: 3px solid var(--accent);
+  border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.agents-banner-visual {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.35), transparent 55%),
+    linear-gradient(135deg, #0b0e19 0%, #1c1b4b 100%);
+  color: #eef2ff;
+  min-height: 150px;
+}
+
+.agents-banner-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(199, 210, 254, 0.35);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+}
+
+.agents-banner-pills {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.agents-banner-pills span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(165, 180, 252, 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #c7d2fe;
+  text-align: center;
 }
 
 .course-hero-copy {
@@ -94,7 +136,7 @@
 
 .course-card-photo {
   width: 100%;
-  height: 110px;
+  height: 162px;
   object-fit: cover;
   display: block;
 }

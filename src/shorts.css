@@ -1,0 +1,286 @@
+/* Embedded 60s Short inside a lesson */
+.short-lesson-card {
+  display: grid;
+  grid-template-columns: minmax(175px, 220px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--strong-line);
+  background: var(--bg);
+}
+
+.short-video-shell {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #090a0f;
+  aspect-ratio: 9 / 16;
+  max-height: 360px;
+  border: 1px solid var(--line);
+}
+
+.short-video-shell video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.short-lesson-copy {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+
+.short-lesson-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0;
+}
+
+.short-lesson-copy h3 {
+  font-size: 1.18rem;
+  color: var(--text);
+}
+
+.short-lesson-copy > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.short-steps-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+/* Dashboard 60-Second Shorts Rail (The Rundown Daily Guides vibe) */
+.shorts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shorts-filters button {
+  min-block-size: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--strong-line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 660;
+}
+
+.shorts-filters button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.shorts-filters button[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
+  font-weight: 720;
+}
+
+.shorts-more-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.shorts-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.short-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .short-card {
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .short-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.short-thumb {
+  position: relative;
+  aspect-ratio: 9 / 14;
+  background: #0c0d13;
+  overflow: hidden;
+}
+
+.short-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.short-play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 11, 16, 0.82);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(4px);
+}
+
+.short-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(10, 11, 16, 0.82);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.short-meta {
+  padding: 10px 11px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.short-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.short-meta strong {
+  font-size: 0.8rem;
+  line-height: 1.32;
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Native <dialog> video lightbox */
+.short-dialog {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--strong-line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  overflow: auto;
+}
+
+.short-dialog::backdrop {
+  background: rgba(7, 9, 15, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.short-dialog-inner {
+  padding: 20px 22px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.short-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.short-dialog-head h2 {
+  font-size: 1.3rem;
+  margin-top: 2px;
+}
+
+.short-dialog-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.short-dialog-video {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #090a0f;
+  aspect-ratio: 9 / 16;
+  max-height: 490px;
+}
+
+.short-dialog-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.short-dialog-notes {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.short-dialog-takeaway {
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 1040px) {
+  .shorts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 660px) {
+  .short-lesson-card,
+  .short-dialog-body {
+    grid-template-columns: 1fr;
+  }
+
+  .short-video-shell {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .shorts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

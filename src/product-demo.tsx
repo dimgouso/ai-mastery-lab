@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { entitlementId, testStoreEnabled, useBilling } from './billing'
 import { CustomerStatus, DownloadData, Notice, PageTitle, SetupNotice } from './components'
 import { LiveHealthCheck, SdkEventConsole, SupportTriageLab, WebhookSimulator } from './demo-labs'
+import { CrossPlatformApiExplorer, CustomerCenterSimulator, ReviewerGuidedTour, TargetingSimulator } from './demo-advanced'
 
 const architecture = [
   { title: 'Products', icon: PackageOpen, detail: 'Test Store SKUs aml_pro_monthly and aml_pro_annual define the charge and billing period.' },
@@ -116,7 +117,8 @@ export function ProductDemo() {
   const [stage, setStage] = useState(0)
   const [step, setStep] = useState(0)
   return <>
-    <PageTitle eyebrow="SUBSCRIPTION OPERATIONS" title="RevenueCat Product Demo" description="Explore live SDK telemetry, customer identity recovery, server webhook lifecycles, and support triage in a Test Store sandbox." />
+    <PageTitle eyebrow="SUBSCRIPTION OPERATIONS" title="RevenueCat Product Demo" description="Explore live SDK telemetry, Targeting & Paywalls v2 routing, Customer Center churn deflection, Web-to-App identity, webhooks, and REST API v2." />
+    <ReviewerGuidedTour />
     <LiveHealthCheck />
     <div className="two-col">
       <section className="panel compact-panel">
@@ -136,6 +138,9 @@ export function ProductDemo() {
     </div>
     <CustomerInspector controls />
     <SdkEventConsole />
+    <TargetingSimulator />
+    <CustomerCenterSimulator />
+    <CrossPlatformApiExplorer />
     <WebhookSimulator />
     <SupportTriageLab />
     <section className="panel compact-panel" id="setup">
@@ -156,6 +161,6 @@ export function ProductDemo() {
     <section className="panel compact-panel"><h2>Product glossary</h2><dl className="case-details">
       {architecture.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.detail}</dd></div>)}
       <dt>App User ID</dt><dd>The customer identifier passed to the SDK.</dd><dt>CustomerInfo</dt><dd>The SDK response describing a customer’s access and subscription state.</dd><dt>Test Store</dt><dd>RevenueCat’s sandbox checkout and renewal environment for test transactions.</dd><dt>Webhook</dt><dd>A server-to-server notification of a subscription event.</dd>
-    </dl><p>Independent portfolio project by Dimitrios Gousopoulos, PhD.</p></section>
+    </dl><p>AI Mastery Lab · RevenueCat Web SDK sandbox reference architecture.</p></section>
   </>
 }

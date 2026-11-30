@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { courses, scoreQuiz } from '../../src/curriculum'
 
 describe('curriculum', () => {
-  it('contains six modules, two rich free courses (6+6 lessons), 24 total lessons and 30 valid questions', () => {
-    expect(courses).toHaveLength(6)
+  it('contains 13 modules, six rich free courses (28 lessons), 49 total lessons and 65 valid questions', () => {
+    expect(courses).toHaveLength(13)
     const free = courses.filter(course => !course.pro)
-    expect(free).toHaveLength(2)
+    expect(free).toHaveLength(6)
+    expect(free.map(course => course.lessons.length)).toEqual([6, 6, 4, 4, 4, 4])
     free.forEach(course => {
-      expect(course.lessons).toHaveLength(6)
       course.lessons.forEach(item => {
         expect(item.labId).toBeTruthy()
         expect(item.audienceExamples).toHaveLength(4)
@@ -16,10 +16,13 @@ describe('curriculum', () => {
         expect(item.furtherReading).toBeTruthy()
       })
     })
-    expect(courses.flatMap(course => course.lessons)).toHaveLength(24)
+    expect(courses.flatMap(course => course.lessons)).toHaveLength(49)
+    courses.flatMap(course => course.lessons).forEach(item => {
+      expect(item.labId).toBeTruthy()
+    })
     const questions = courses.flatMap(course => course.questions)
-    expect(questions).toHaveLength(30)
-    expect(new Set(questions.map(question => question.prompt)).size).toBe(30)
+    expect(questions).toHaveLength(65)
+    expect(new Set(questions.map(question => question.prompt)).size).toBe(65)
     questions.forEach(question => {
       expect(question.choices[question.correct]).toBeTruthy()
       expect(new Set(question.choices).size).toBe(3)

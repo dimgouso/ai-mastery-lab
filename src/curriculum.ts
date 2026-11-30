@@ -1,3 +1,7 @@
+import type { ExtraLabId } from './extra-visuals'
+import type { ProLabId } from './pro-interactive'
+import { extraFreeCourses, extraProCourses } from './extra-courses'
+
 export type AudienceId = 'everyday' | 'work' | 'study' | 'business'
 
 export interface AudienceExample {
@@ -31,6 +35,12 @@ export type LabId =
   | 'roleplay-coach'
   | 'delegate-check'
   | 'prompt-doctor'
+  | 'agent-loop'
+  | 'context-stack'
+  | 'automation-flow'
+  | 'vibe-builder'
+  | ExtraLabId
+  | ProLabId
 
 export interface Lesson {
   title: string
@@ -44,6 +54,7 @@ export interface Lesson {
   takeaways?: string[]
   glossary?: GlossaryItem[]
   labId?: LabId
+  shortId?: string
   furtherReading?: Pick<Lesson, 'title' | 'concept' | 'example'>
 }
 
@@ -285,6 +296,7 @@ export const courses: Course[] = [
           'Best habit: use one focused chat per project or topic, and start a fresh New Chat whenever you switch subjects.',
         ],
         labId: 'context-window',
+        shortId: 'projects',
         audienceExamples: [
           {
             audience: 'everyday',
@@ -368,6 +380,7 @@ export const courses: Course[] = [
           'Photo / Camera & Files: Best when showing is faster than typing — a foreign menu, a plant leaf, an appliance error code, or a multi-page PDF.',
         ],
         labId: 'ai-modes',
+        shortId: 'live-dictation',
         audienceExamples: [
           {
             audience: 'everyday',
@@ -451,6 +464,7 @@ export const courses: Course[] = [
           'Privacy first: remove full names, ID/passport numbers, bank details, passwords, and private medical files before pasting text into an AI chat.',
         ],
         labId: 'fact-privacy',
+        shortId: 'temporary-chat',
         audienceExamples: [
           {
             audience: 'everyday',
@@ -545,6 +559,7 @@ export const courses: Course[] = [
           'Use the “Hang Up & Verify” rule: If a call, voice note, or message from a bank or relative asks for money or a security code, stop, hang up, and contact them directly on a number you already trust.',
         ],
         labId: 'scam-radar',
+        shortId: 'active-devices',
         audienceExamples: [
           {
             audience: 'everyday',
@@ -712,6 +727,7 @@ export const courses: Course[] = [
           '4. Rules: Tell AI how to handle missing facts (“if anything is unclear, ask me first instead of guessing”).',
         ],
         labId: 'prompt-builder',
+        shortId: 'custom-instructions',
         audienceExamples: [
           {
             audience: 'everyday',
@@ -1285,6 +1301,429 @@ export const courses: Course[] = [
     ],
   },
   {
+    id: 'ai-agents-building',
+    title: 'AI Agents & Building with AI (No Code)',
+    category: 'AGENTS & AUTOMATION',
+    description:
+      'Go beyond single-chat replies: understand AI agents, set up clean project workspaces & memory, design safe no-code automations, and build simple mini-apps in plain English.',
+    minutes: 35,
+    color: 'mint',
+    pro: false,
+    objectives: [
+      'Explain the difference between a standard chatbot reply and an AI agent that plans steps and uses tools.',
+      'Use Context Engineering — Projects, Custom Instructions, and Memory — so AI remembers your standards cleanly.',
+      'Design safe Trigger → AI → Human Approval automations without writing a line of code.',
+      'Describe, preview, and safely iterate on a small personal web tool (“vibe coding”) using plain English.',
+    ],
+    lessons: [
+      {
+        title: 'What is an AI agent? (Chatbots vs. Agents)',
+        concept:
+          'A regular chatbot waits for your message and replies once. An AI agent takes a goal, breaks it into steps, uses tools (like searching the web, reading a file, or filling a table), checks its own progress, and keeps going until the task is ready for your approval.',
+        example:
+          'Ask a chatbot “Compare three family hotels in Crete” and it writes a quick guess from memory. Ask an agent with search and table tools and it looks up live listings, extracts distance to the beach, compares cancellation policies, and hands you a structured comparison sheet.',
+        story: {
+          heading: 'An everyday analogy: asking for directions vs. hiring a travel coordinator',
+          body: 'A chatbot is like asking a helpful local for directions on the street — you get one quick answer and you do the rest. An AI agent is like a junior travel coordinator who checks train times, compares two hotels against your budget, flags a missing date, and brings you a clean 1-page shortlist to approve.',
+        },
+        howItWorks: [
+          '1. Goal: You give a clear multi-step outcome (“research, compare, and draft”) instead of a single question.',
+          '2. Plan: The agent breaks the job into small steps in order.',
+          '3. Tools: It calls real tools — web search, file reader, spreadsheet, or calendar — instead of guessing from memory.',
+          '4. Check & Pause: Good agents verify their result and pause for human approval before sending an email, spending money, or deleting anything.',
+        ],
+        labId: 'agent-loop',
+        audienceExamples: [
+          {
+            audience: 'everyday',
+            label: 'Everyday life',
+            scenario: 'Use an agentic research mode to compare home appliances honestly.',
+            prompt:
+              'Act as a thorough consumer researcher. Step 1: search current reviews for 3 quiet dishwashers under €600. Step 2: build a comparison table (noise level dB, energy rating, warranty, common complaints). Step 3: list 2 questions I should verify in-store before buying.',
+            whyItWorks:
+              'Breaking the request into explicit numbered steps turns a vague shopping chat into a structured multi-step workflow.',
+          },
+          {
+            audience: 'work',
+            label: 'Work & office',
+            scenario: 'Prepare a complete client briefing pack from messy notes and public company info.',
+            prompt:
+              'Step 1: read my attached call notes. Step 2: search for the company’s latest public product launch. Step 3: draft a 1-page pre-meeting brief with 3 talking points and 2 open questions. Do not send anything — stop after showing me the brief.',
+            whyItWorks:
+              'Combining internal notes + live search + a clear “stop for my review” guardrail makes agentic research safe and fast.',
+          },
+          {
+            audience: 'study',
+            label: 'Study & learning',
+            scenario: 'Turn a dense research paper or chapter into a multi-step study guide.',
+            prompt:
+              'Step 1: summarise the attached chapter into 5 core ideas. Step 2: check which terms are hardest for a beginner and build a mini glossary. Step 3: test me with 3 short questions one at a time.',
+            whyItWorks:
+              'Sequential steps produce far higher quality than cramming three different tasks into one unordered sentence.',
+          },
+          {
+            audience: 'business',
+            label: 'Small business',
+            scenario: 'Audit your shop’s seasonal promo plan before launching.',
+            prompt:
+              'Step 1: read my draft spring promotion below. Step 2: check for missing details a buyer would ask (dates, exclusions, how to book). Step 3: output a revised offer plus a 3-item launch checklist.',
+            whyItWorks:
+              'Giving the agent a self-check step catches obvious gaps before customers ever see the flyer.',
+          },
+        ],
+        myths: [
+          {
+            myth: '“AI agents should run 100% unsupervised while you sleep.”',
+            reality:
+              'Even top engineering teams put human approval checkpoints before irreversible actions (sending emails to clients, paying invoices, or changing live data).',
+          },
+          {
+            myth: '“You need to code in Python to benefit from agentic workflows.”',
+            reality:
+              'Deep-research modes, workspace projects, and step-by-step prompts already give everyday users 80% of the power of agents without writing code.',
+          },
+        ],
+        safetyTip:
+          'Agent Golden Rule: Give agents read-only access first (research, summarise, draft, compare). Always require a human “Approve & Send” click before an agent emails anyone, posts publicly, or touches money.',
+        takeaways: [
+          'Chatbots reply once; agents plan steps, call tools, check outputs, and iterate.',
+          'You can trigger agent-like rigor in any chat by writing explicit Step 1 → Step 2 → Step 3 plans.',
+          'Keep irreversible actions (sending, paying, deleting) behind a human approval checkpoint.',
+        ],
+        glossary: [
+          { term: 'AI Agent', plain: 'An AI system that can plan multi-step work, use external tools, and check results toward a goal.' },
+          { term: 'Tool use', plain: 'When an AI reaches out to search the web, read files, run calculations, or check a calendar.' },
+          { term: 'Human approval gate', plain: 'A deliberate pause where a real person reviews and approves an agent’s draft before action is taken.' },
+        ],
+        furtherReading: lesson(
+          'ReAct loops, tool calling, and bounded autonomy',
+          'Production agents operate in an observe–plan–act loop (such as ReAct), invoking typed tool schemas (including Model Context Protocol / MCP servers) and inspecting returned observations. Bounding tool permissions, step budgets, and confirmation hooks for side-effecting calls prevents runaway loops and prompt-injection damage.',
+          'A customer-ops agent has read-only access to order lookup tools and can draft refund tickets, while actual payment reversals require a signed human approval step.',
+        ),
+      },
+      {
+        title: 'Context engineering: Projects, instructions & memory',
+        concept:
+          'The secret of power users is not memorising clever prompts — it is Context Engineering: organizing your standing instructions, reference notes, and memory settings once inside dedicated Projects so every new chat already knows your goals, voice, and rules.',
+        example:
+          'Instead of re-typing “I run a small bakery, keep posts warm and under 60 words, never use hype” twenty times a month, save that 4-line brief inside a “Bakery Marketing” Project along with your seasonal menu PDF.',
+        story: {
+          heading: 'An everyday analogy: a clean kitchen prep station (mise en place)',
+          body: 'Professional chefs do not hunt for salt, knives, and olive oil mid-recipe — they keep each station stocked with the exact ingredients for that dish. Dedicated AI Projects and Custom Instructions work the same way: your tools and reference files sit ready before you type a single word.',
+        },
+        howItWorks: [
+          'Layer 1 — Custom Instructions: Your global personal preferences (plain language, short answers, “ask before guessing”).',
+          'Layer 2 — Project / Workspace Files: Specific notes, style samples, or PDFs that apply only to one ongoing goal (e.g., “Job Search 2026” or “Home Renovation”).',
+          'Layer 3 — Memory Controls: Review and prune saved memories periodically so outdated facts never distort new replies.',
+          'Layer 4 — Fresh Task Prompt: Because Layers 1–3 are already set, your actual message can be just 1–2 effortless sentences!',
+        ],
+        labId: 'context-stack',
+        shortId: 'claude-memory',
+        audienceExamples: [
+          {
+            audience: 'everyday',
+            label: 'Everyday life',
+            scenario: 'Set up a “Home & Travel” Project with family preferences saved once.',
+            prompt:
+              'Project instructions to save once: “We are a family of 4 (two kids aged 8 and 11). We prefer relaxed pacing, vegetarian-friendly spots, and realistic budgets in euros. Always list opening hours to double-check.”',
+            whyItWorks:
+              'Every future weekend trip or holiday chat starts personalised automatically — zero repetition.',
+          },
+          {
+            audience: 'work',
+            label: 'Work & office',
+            scenario: 'Create a clean “Weekly Reporting” Project with your team’s exact format.',
+            prompt:
+              'Project instructions to save once: “Turn my rough Friday bullet notes into a 3-section update: Wins, Next Week, Blockers. Max 120 words total. Never invent metrics or owners — mark missing owners as [TBD].”',
+            whyItWorks:
+              'Friday updates drop from 25 minutes to 2 minutes with 100% consistent formatting.',
+          },
+          {
+            audience: 'study',
+            label: 'Study & learning',
+            scenario: 'Keep one dedicated Project per school subject or certification exam.',
+            prompt:
+              'Project instructions to save once: “This workspace is for my Intermediate Spanish exam. Always explain grammar in plain English, give 2 everyday examples, and finish with 1 short practice sentence for me to translate.”',
+            whyItWorks:
+              'Separating subjects keeps notes, vocabulary level, and practice style laser-focused.',
+          },
+          {
+            audience: 'business',
+            label: 'Small business',
+            scenario: 'Store your real brand voice, pricing policies, and FAQs in one Project.',
+            prompt:
+              'Project instructions to save once: “You help draft replies for our local bike shop. Tone: warm, neighbourly, concise. Reference only the attached price sheet. If a customer asks for a custom repair quote, ask for a photo first.”',
+            whyItWorks:
+              'Grounded reference files eliminate generic marketing fluff and prevent accidental pricing mistakes.',
+          },
+        ],
+        myths: [
+          {
+            myth: '“Dump every file you own into one giant Project so the AI knows everything.”',
+            reality:
+              'Irrelevant files add noise and confuse answers. Small, curated Projects (1 topic = 1 Project with 2–5 key notes) perform dramatically better.',
+          },
+          {
+            myth: '“Once Memory is turned on, you never need to check it again.”',
+            reality:
+              'Memory can hold onto temporary topics (like a one-off gift search). A 30-second monthly tidy-up keeps your assistant sharp and accurate.',
+          },
+        ],
+        takeaways: [
+          'Context engineering beats repeating long prompts from scratch every day.',
+          'Keep global habits in Custom Instructions and topic-specific files in dedicated Projects.',
+          'Audit your assistant’s saved Memory monthly and remove stale or private items.',
+        ],
+        glossary: [
+          { term: 'Context engineering', plain: 'Designing the right mix of standing instructions, reference files, and chat history so AI stays accurate.' },
+          { term: 'Project / Workspace', plain: 'A dedicated folder inside ChatGPT or Claude that shares custom instructions and files across related chats.' },
+          { term: 'Custom instructions', plain: 'Saved default preferences that shape how your assistant writes and answers automatically.' },
+        ],
+        furtherReading: lesson(
+          'Context hierarchy, retrieval hygiene, and instruction precedence',
+          'Effective context engineering manages the finite attention budget across system instructions, retrieved documents, memory snippets, and recent turns. Conflicting instructions or stale memory entries degrade grounding, so production systems version prompt templates, enforce recency/relevance filters on retrieval, and keep system rules concise.',
+          'An internal support workspace separates immutable policy rules (system layer) from per-ticket customer history (runtime context) and expires stale memory entries after 30 days.',
+        ),
+      },
+      {
+        title: 'No-code automations: Trigger → AI → Human approval',
+        concept:
+          'Modern no-code tools (like Zapier, Make, n8n, or built-in workspace automations) let non-programmers connect everyday apps to AI using a simple 3-block chain: a Trigger starts the flow, AI sorts or drafts the heavy lifting, and a Human checks and approves the final step.',
+        example:
+          'When a new customer inquiry arrives in a web form (Trigger), AI categorises the topic and drafts a warm reply from your FAQ sheet (AI step), then saves it in your Gmail Drafts folder (Human approval) so you simply glance and click Send.',
+        story: {
+          heading: 'An everyday analogy: a smart mailroom assistant',
+          body: 'Imagine arriving at your desk each morning to find incoming letters already sorted into tidy piles with sticky-note summaries and neat draft replies clipped to each one — nothing mailed out until you sign it. That is what a safe human-in-the-loop automation feels like.',
+        },
+        howItWorks: [
+          'Block 1 — Trigger (When does it start?): A new form submission, a calendar reminder every Monday at 8 AM, or a new row in a spreadsheet.',
+          'Block 2 — AI Transform (What is the messy chore?): Summarise, tag category, extract dates, translate, or write a first draft using strict rules.',
+          'Block 3 — Safe Destination (Where does it land?): Save to a Drafts folder, a Notion/Docs note, or send a private summary to YOU — not straight to customers!',
+          'Test on 5 real examples first (including a weird or incomplete one) before turning the automation on.',
+        ],
+        labId: 'automation-flow',
+        audienceExamples: [
+          {
+            audience: 'everyday',
+            label: 'Everyday life',
+            scenario: 'Receive a calm Sunday-evening family schedule digest from your shared calendar.',
+            prompt:
+              'Automation AI step prompt: “Read next week’s calendar events below. Write a friendly 6-line Sunday evening summary highlighting school pickups, appointments, and any days with back-to-back clashes.”',
+            whyItWorks:
+              'Read-only personal summaries have zero downside risk and immediately cut weekly household stress.',
+          },
+          {
+            audience: 'work',
+            label: 'Work & office',
+            scenario: 'Auto-save clean draft replies for routine inbound requests without auto-sending.',
+            prompt:
+              'Automation AI step prompt: “Classify this inquiry as Billing, Scheduling, or General. Draft a polite 60-word reply using only our attached FAQ. Save as a draft — if the question is outside the FAQ, write NEEDS HUMAN REVIEW.”',
+            whyItWorks:
+              'Routing to Drafts + an explicit escalation tag gives you speed with zero embarrassment risk.',
+          },
+          {
+            audience: 'study',
+            label: 'Study & learning',
+            scenario: 'Turn saved articles or lecture notes into automatic weekly review flashcards.',
+            prompt:
+              'Automation AI step prompt: “Take the new notes added to my Study folder this week and generate 8 concise Q&A flashcards formatted as Front | Back for my Friday review.”',
+            whyItWorks:
+              'Automates the boring formatting work so you spend 100% of your study time actually learning.',
+          },
+          {
+            audience: 'business',
+            label: 'Small business',
+            scenario: 'Turn new customer reviews into a weekly insight digest + polite draft responses.',
+            prompt:
+              'Automation AI step prompt: “Read this week’s customer reviews. Group praise vs. improvement ideas in 4 bullets, then draft warm 2-sentence thank-you replies for me to review and post.”',
+            whyItWorks:
+              'Saves an hour every week while keeping your genuine human voice on every public reply.',
+          },
+        ],
+        myths: [
+          {
+            myth: '“Automation only works if AI sends emails and messages completely automatically.”',
+            reality:
+              'Draft-only automations (“save to Drafts” or “send summary to me”) deliver 90% of the time savings with nearly zero risk of awkward mistakes.',
+          },
+          {
+            myth: '“Automate everything on day one.”',
+            reality:
+              'Only automate a task you ALREADY do manually at least once a week with a proven prompt — never automate a broken or unclear process.',
+          },
+        ],
+        safetyTip:
+          'Start every new automation in “Draft / Notify Me Only” mode for two weeks. Check 10 outputs in a row before ever letting an automated workflow write to shared sheets or customer channels.',
+        takeaways: [
+          'Every no-code AI automation follows three blocks: Trigger → AI Transform → Safe Destination.',
+          'Save AI outputs to Drafts or private digests so a human stays in control.',
+          'Only automate tasks that repeat weekly and already work reliably with a manual prompt.',
+        ],
+        glossary: [
+          { term: 'Trigger', plain: 'The event that starts an automated workflow (like a new form entry or a scheduled time).' },
+          { term: 'No-code automation', plain: 'Connecting apps together visually (e.g. Forms → AI → Gmail Drafts) without writing code.' },
+          { term: 'Escalation fallback', plain: 'A rule telling the automation to stop and flag a human whenever an input looks unusual or risky.' },
+        ],
+        furtherReading: lesson(
+          'Deterministic orchestration, structured schemas, and dead-letter handling',
+          'Reliable agentic pipelines combine deterministic workflow engines (triggers, retries, JSON schema validation, rate limits) with narrow LLM calls for unstructured transformation. Adding confidence thresholds, dead-letter queues for parse failures, and audit logs keeps automated systems debuggable in production.',
+          'An intake pipeline validates the LLM’s JSON output against a strict schema; malformed or low-confidence records route to a manual review queue rather than failing silently.',
+        ),
+      },
+      {
+        title: 'Vibe coding: Build a mini-tool with AI (Zero coding required)',
+        concept:
+          'Today anyone — a teacher, parent, small shop owner, or retiree — can describe a small, useful interactive tool in plain English (a family budget calculator, a flashcard quiz, a recipe scaler, or a booking checklist) and watch AI build a working preview you can click, test, and refine together.',
+        example:
+          'Instead of hunting through ads for a simple recipe converter, tell an AI workspace: “Build a clean one-page Recipe Scaler where I paste ingredients, slide servings from 2 to 12, and check off items while cooking. Keep text large and mobile-friendly.”',
+        story: {
+          heading: 'An everyday analogy: sketching on a napkin with a friendly carpenter',
+          body: 'You do not need to know how to weld hinges or mill timber to explain “I need a narrow shoe bench by the front door that fits six pairs and has a hook for keys.” When you test the first prototype and say “make the top shelf 5 cm taller”, the carpenter adjusts it in minutes. Building small tools with AI works the exact same way.',
+        },
+        howItWorks: [
+          'Step 1 — Describe the 1 job clearly: Who uses it, what they type or click, and what result appears on screen.',
+          'Step 2 — Keep version 1 tiny: Ask for 3 core features max (not a giant social network!). Small tools work reliably on the first try.',
+          'Step 3 — Click & test like a real user: Try weird inputs (0, empty fields, mobile screen) and tell AI in plain English what broke or felt confusing.',
+          'Step 4 — Know the safety boundary: Personal calculators, study quizzes, and local checklists are ideal for vibe coding; apps handling real passwords, payments, or medical/private databases still need a professional developer.',
+        ],
+        labId: 'vibe-builder',
+        audienceExamples: [
+          {
+            audience: 'everyday',
+            label: 'Everyday life',
+            scenario: 'Build a personal “Holiday Packing & Budget Splitter” page for a family trip.',
+            prompt:
+              'Build a simple single-page Family Trip Checklist & Cost Splitter. Features: (1) add travellers, (2) log shared expenses and see who owes what, (3) interactive packing checklist saved in my browser. Clean, large readable buttons, no login needed.',
+            whyItWorks:
+              'Specific 3-feature scope + “saved in my browser, no login” keeps it simple, private, and instantly usable.',
+          },
+          {
+            audience: 'work',
+            label: 'Work & office',
+            scenario: 'Create an interactive Meeting Cost & Agenda Timer for your team.',
+            prompt:
+              'Build a clean Meeting Agenda Timer where I paste 4 agenda items with minute limits, press Start, and get a calm visual progress bar plus a “Copy meeting summary notes” button at the end.',
+            whyItWorks:
+              'Solves one concrete daily annoyance with zero backend or security complexity.',
+          },
+          {
+            audience: 'study',
+            label: 'Study & learning',
+            scenario: 'Turn your vocabulary or exam facts into a custom interactive flashcard app.',
+            prompt:
+              'Build a clean interactive Flashcard Trainer for 15 French travel phrases. Include a flip animation, “Got it / Review again” buttons, a score counter, and a toggle to switch English→French or French→English.',
+            whyItWorks:
+              'Turns static notes into a personalised mini-app you can practise on phone or laptop.',
+          },
+          {
+            audience: 'business',
+            label: 'Small business',
+            scenario: 'Build a quick interactive “Estimate Calculator” for your local service.',
+            prompt:
+              'Build a clean Service Estimate Calculator for a house-painting business: sliders for number of rooms, ceiling height, and paint tier, displaying an instant estimated price range with a clear disclaimer “Final quote confirmed after site visit.”',
+            whyItWorks:
+              'Gives customers instant clarity while protecting your business with a clear estimate disclaimer.',
+          },
+        ],
+        myths: [
+          {
+            myth: '“You can build a secure banking or e-commerce app in 5 minutes with zero security review.”',
+            reality:
+              'AI excels at personal tools, prototypes, calculators, and static pages. Anything handling user logins, real payments, or sensitive personal data requires proper engineering and security audits.',
+          },
+          {
+            myth: '“If the first version has a bug, I need to know how to read code to fix it.”',
+            reality:
+              'Just describe what you clicked and what went wrong in plain English (“When I enter 0 guests, it shows NaN — please show a helpful message instead”).',
+          },
+        ],
+        safetyTip:
+          'Safe Building Boundary: Use AI-built mini-apps freely for local calculators, study tools, prototypes, and personal checklists. Never deploy an unreviewed AI app that collects strangers’ passwords, health records, or credit cards.',
+        takeaways: [
+          'Start tiny: 1 clear job + 3 simple features beats a vague mega-app request every time.',
+          'Test edge cases (empty inputs, zero, small screens) and report bugs in plain English.',
+          'Keep vibe-coded tools for personal utilities & prototypes — bring in engineering review for auth, payments, or sensitive data.',
+        ],
+        glossary: [
+          { term: 'Vibe coding', plain: 'Building small interactive software tools by describing what you want in plain English and refining through conversation.' },
+          { term: 'Prototype', plain: 'A quick working first version you can click and test to see if an idea actually feels useful.' },
+          { term: 'Edge case', plain: 'An unusual input (like typing 0, leaving a box blank, or opening on a tiny phone) that reveals hidden bugs.' },
+        ],
+        furtherReading: lesson(
+          'Spec-driven AI coding, automated verification, and security boundaries',
+          'Scaling AI-assisted development beyond personal prototypes relies on written specifications, automated unit/E2E tests (such as Vitest and Playwright), strict secret hygiene, and human architectural review. Tests act as an objective feedback loop so iterative AI edits cannot silently break working behavior.',
+          'A team writes a short spec plus three automated tests before asking a coding agent to implement a pricing calculator, ensuring zero regressions across decimal and zero-quantity edge cases.',
+        ),
+      },
+    ],
+    questions: [
+      q(
+        'What is the main difference between a standard chatbot reply and an AI agent?',
+        ['An agent plans multi-step work, uses tools, and checks progress toward a goal', 'An agent only works without internet access', 'A chatbot always writes computer code'],
+        0,
+        'Unlike a single Q&A reply, an AI agent breaks a goal into steps, uses tools (like search or files), and verifies outputs.',
+      ),
+      q(
+        'Which action should ALWAYS stay behind a human approval gate when using AI agents?',
+        ['Brainstorming dinner ideas', 'Sending client emails, paying invoices, or deleting records', 'Sorting a personal packing list'],
+        1,
+        'Irreversible actions involving real people, money, or permanent deletion should always pause for human approval.',
+      ),
+      q(
+        'What is the biggest benefit of using a dedicated Project with saved instructions and reference files?',
+        ['You never have to check AI facts again', 'Every new chat starts with clean, relevant context without repeating yourself', 'It makes every answer ten pages long'],
+        1,
+        'Context engineering keeps relevant instructions and files ready while keeping unrelated chats cleanly separated.',
+      ),
+      q(
+        'What is the safest destination for a brand-new no-code email automation?',
+        ['Auto-sending straight to every customer immediately', 'Saving replies to your Drafts folder for a quick human glance first', 'Deleting incoming emails after reading'],
+        1,
+        'Routing automated replies to Drafts delivers almost all the time savings with minimal risk of awkward errors.',
+      ),
+      q(
+        'Which project is the BEST fit for a beginner building a mini-tool with AI (“vibe coding”)?',
+        ['A personal recipe scaler, study flashcard app, or trip cost splitter', 'A public banking app storing credit card numbers', 'A hospital patient database'],
+        0,
+        'Personal calculators, study trainers, and prototypes are safe, fast wins — while apps handling logins, payments, or sensitive records need professional security review.',
+      ),
+    ],
+    furtherQuestions: [
+      q(
+        'Why do production agent workflows cap tool permissions and step budgets?',
+        ['To prevent runaway loops and limit damage from prompt injection', 'To force longer text responses', 'To disable JSON validation'],
+        0,
+        'Least-privilege tools and bounded step limits contain errors and security risks during autonomous execution.',
+      ),
+      q(
+        'Why can dumping dozens of unrelated files into one Project hurt answer quality?',
+        ['Irrelevant context creates noise and weakens grounding on the facts that matter', 'AI models refuse to read more than one sentence', 'Projects disable custom instructions'],
+        0,
+        'Clean, focused retrieval and curated context keep model attention anchored on relevant facts.',
+      ),
+      q(
+        'What makes a no-code AI pipeline safer when parsing structured outputs?',
+        ['Validating output schema and routing low-confidence cases to a review queue', 'Turning off error logs', 'Allowing the model to guess missing required fields'],
+        0,
+        'Schema checks plus fallback routing prevent silent downstream failures.',
+      ),
+      q(
+        'Why are automated tests valuable in spec-driven AI coding?',
+        ['They provide an objective check that iterative edits do not break existing behavior', 'They replace the need for clear user requirements', 'They automatically publish apps to production'],
+        0,
+        'Automated unit and E2E tests catch regressions immediately as AI refines code.',
+      ),
+      q(
+        'Which layer belongs in global Custom Instructions rather than a single-project prompt?',
+        ['Standing preferences like plain language, concise structure, and “ask before guessing”', 'A one-off receipt total from yesterday', 'A colleague’s private password'],
+        0,
+        'Global instructions hold durable personal preferences, while task-specific facts belong in the active project or prompt.',
+      ),
+    ],
+  },
+  ...extraFreeCourses,
+  ...extraProCourses,
+  {
     id: 'generative-ai',
     title: 'Generative AI for Professionals',
     category: 'APPLIED AI',
@@ -1298,21 +1737,30 @@ export const courses: Course[] = [
       'Measure task success alongside time and cost.',
     ],
     lessons: [
-      lesson(
-        'Map a high-value workflow',
-        'Choose a frequent task with clear acceptance criteria. Record the current time, quality, and error rate. Identify inputs that can be safely processed and decisions that need an accountable owner.',
-        'An operations team pilots first drafts of weekly updates from approved notes. A person verifies names, figures, and decisions before distribution.',
-      ),
-      lesson(
-        'Ground answers with retrieval',
-        'A retrieval workflow finds relevant documents and gives the model those passages as context. Track retrieval quality separately from answer quality. Require a reference for important claims and a clear fallback when sources are incomplete.',
-        'An internal handbook assistant cites the policy revision date and asks the user to consult HR when two current policies conflict.',
-      ),
-      lesson(
-        'Evaluate the pilot',
-        'Measure accepted output per task, correction time, latency, and cost. Sample failures by task type. Restrict sensitive inputs and log enough information to investigate recurring errors within the organization’s data rules.',
-        'A drafting assistant saves ten minutes on routine requests but adds review time on exceptions. Keep the pilot for routine requests and route exceptions to staff.',
-      ),
+      {
+        ...lesson(
+          'Map a high-value workflow',
+          'Choose a frequent task with clear acceptance criteria. Record the current time, quality, and error rate. Identify inputs that can be safely processed and decisions that need an accountable owner.',
+          'An operations team pilots first drafts of weekly updates from approved notes. A person verifies names, figures, and decisions before distribution.',
+        ),
+        labId: 'pro-workflow-map',
+      },
+      {
+        ...lesson(
+          'Ground answers with retrieval',
+          'A retrieval workflow finds relevant documents and gives the model those passages as context. Track retrieval quality separately from answer quality. Require a reference for important claims and a clear fallback when sources are incomplete.',
+          'An internal handbook assistant cites the policy revision date and asks the user to consult HR when two current policies conflict.',
+        ),
+        labId: 'pro-rag-grounding',
+      },
+      {
+        ...lesson(
+          'Evaluate the pilot',
+          'Measure accepted output per task, correction time, latency, and cost. Sample failures by task type. Restrict sensitive inputs and log enough information to investigate recurring errors within the organization’s data rules.',
+          'A drafting assistant saves ten minutes on routine requests but adds review time on exceptions. Keep the pilot for routine requests and route exceptions to staff.',
+        ),
+        labId: 'pro-pilot-eval',
+      },
     ],
     questions: [
       q(
@@ -1361,21 +1809,30 @@ export const courses: Course[] = [
       'Explain a confidence interval and a p-value.',
     ],
     lessons: [
-      lesson(
-        'Probability and base rates',
-        'Conditional probability updates a proportion after conditioning on new information. Begin with frequencies if the direction of conditioning is unclear. Rare events can generate many false alarms even when a detector has high sensitivity.',
-        'Among 1,000 customers, 10 churn next month. A detector flags 8 churners and 99 retained customers. Its precision is 8/107, even though it detects 8/10 actual churners.',
-      ),
-      lesson(
-        'Confidence intervals',
-        'A confidence interval is constructed by a procedure that covers the true parameter a specified proportion of the time over repeated samples under its assumptions. More data often narrows sampling intervals, while systematic selection bias remains.',
-        'If 100 of 2,000 visitors subscribe, the observed rate is 5%. An interval estimates the precision of that rate if the sampled visitors reflect the target population.',
-      ),
-      lesson(
-        'Design an A/B test',
-        'Randomly assign eligible users to variants at the user level. Predefine a primary metric, minimum worthwhile effect, sample size, and stopping rule. Compare absolute percentage-point differences first, then consider whether the impact is worth shipping.',
-        'A paywall increases conversion from 5% to 6%. That is +1 percentage point and +20% relative lift. Check the interval and retention before making a rollout decision.',
-      ),
+      {
+        ...lesson(
+          'Probability and base rates',
+          'Conditional probability updates a proportion after conditioning on new information. Begin with frequencies if the direction of conditioning is unclear. Rare events can generate many false alarms even when a detector has high sensitivity.',
+          'Among 1,000 customers, 10 churn next month. A detector flags 8 churners and 99 retained customers. Its precision is 8/107, even though it detects 8/10 actual churners.',
+        ),
+        labId: 'pro-base-rate',
+      },
+      {
+        ...lesson(
+          'Confidence intervals',
+          'A confidence interval is constructed by a procedure that covers the true parameter a specified proportion of the time over repeated samples under its assumptions. More data often narrows sampling intervals, while systematic selection bias remains.',
+          'If 100 of 2,000 visitors subscribe, the observed rate is 5%. An interval estimates the precision of that rate if the sampled visitors reflect the target population.',
+        ),
+        labId: 'pro-confidence-int',
+      },
+      {
+        ...lesson(
+          'Design an A/B test',
+          'Randomly assign eligible users to variants at the user level. Predefine a primary metric, minimum worthwhile effect, sample size, and stopping rule. Compare absolute percentage-point differences first, then consider whether the impact is worth shipping.',
+          'A paywall increases conversion from 5% to 6%. That is +1 percentage point and +20% relative lift. Check the interval and retention before making a rollout decision.',
+        ),
+        labId: 'pro-ab-design',
+      },
     ],
     questions: [
       q(
@@ -1424,21 +1881,30 @@ export const courses: Course[] = [
       'Diagnose mix shifts using segments.',
     ],
     lessons: [
-      lesson(
-        'Define the measurement first',
-        'Write each metric as a numerator, denominator, population, time window, and observation grain. Validate event uniqueness and flag delayed ingestion. Track subscription activity by user when your question is about users.',
-        'For paywall conversion, count unique exposed users who subscribe within seven days, divided by unique exposed users whose observation window has closed.',
-      ),
-      lesson(
-        'Choose the right visual',
-        'Use lines for trends and bars for comparisons across categories. Label units and time windows. Keep missing values visible as gaps and start bar axes at zero when lengths express magnitude.',
-        'Use a line chart for monthly MRR and a horizontal bar chart for subscriber counts by acquisition channel. Annotate launch dates when they explain a visible change.',
-      ),
-      lesson(
-        'Break down the aggregate',
-        'A change in segment weights can move an overall metric even if every segment is stable. Compare like-for-like segment rates and segment sizes before attributing an aggregate movement to product quality.',
-        'Organic users convert at 8% and paid users at 2%. If paid traffic rises from 20% to 70% of visits, total conversion falls even when both rates stay fixed.',
-      ),
+      {
+        ...lesson(
+          'Define the measurement first',
+          'Write each metric as a numerator, denominator, population, time window, and observation grain. Validate event uniqueness and flag delayed ingestion. Track subscription activity by user when your question is about users.',
+          'For paywall conversion, count unique exposed users who subscribe within seven days, divided by unique exposed users whose observation window has closed.',
+        ),
+        labId: 'pro-metric-grain',
+      },
+      {
+        ...lesson(
+          'Choose the right visual',
+          'Use lines for trends and bars for comparisons across categories. Label units and time windows. Keep missing values visible as gaps and start bar axes at zero when lengths express magnitude.',
+          'Use a line chart for monthly MRR and a horizontal bar chart for subscriber counts by acquisition channel. Annotate launch dates when they explain a visible change.',
+        ),
+        labId: 'pro-chart-pick',
+      },
+      {
+        ...lesson(
+          'Break down the aggregate',
+          'A change in segment weights can move an overall metric even if every segment is stable. Compare like-for-like segment rates and segment sizes before attributing an aggregate movement to product quality.',
+          'Organic users convert at 8% and paid users at 2%. If paid traffic rises from 20% to 70% of visits, total conversion falls even when both rates stay fixed.',
+        ),
+        labId: 'pro-mix-shift',
+      },
     ],
     questions: [
       q(
@@ -1487,21 +1953,30 @@ export const courses: Course[] = [
       'Create guardrails and ownership for AI-supported decisions.',
     ],
     lessons: [
-      lesson(
-        'Start with a decision',
-        'Write down the decision, available actions, evidence, and cost of being wrong. Use AI to collect alternatives and assumptions. Assign a decision owner, trigger conditions, and the next review date.',
-        'A subscription team can adjust onboarding or increase discounts. It chooses onboarding first after measuring that most visitors leave before seeing the premium value proposition.',
-      ),
-      lesson(
-        'Model subscription economics',
-        'Normalize annual subscriptions to a monthly contribution when reporting MRR. Annual up-front cash is recognized over the service period in a simplified model. Separate new customers, renewal cohorts, and churn when projecting revenue.',
-        'An $84 annual plan contributes $7 to MRR. It generates $84 of modeled cash at purchase, with $7 of modeled revenue in each service month.',
-      ),
-      lesson(
-        'Use experiments and guardrails',
-        'Estimate the impact needed to justify a change, then track possible negative effects. Define a rollback rule and document what remains uncertain. Compare scenario outcomes across plausible churn and acquisition assumptions.',
-        'Annual-first messaging increases initial cash and reduces monthly conversion. The team compares revenue per visitor and tracks refund rate before broadening the change.',
-      ),
+      {
+        ...lesson(
+          'Start with a decision',
+          'Write down the decision, available actions, evidence, and cost of being wrong. Use AI to collect alternatives and assumptions. Assign a decision owner, trigger conditions, and the next review date.',
+          'A subscription team can adjust onboarding or increase discounts. It chooses onboarding first after measuring that most visitors leave before seeing the premium value proposition.',
+        ),
+        labId: 'pro-decision-tree',
+      },
+      {
+        ...lesson(
+          'Model subscription economics',
+          'Normalize annual subscriptions to a monthly contribution when reporting MRR. Annual up-front cash is recognized over the service period in a simplified model. Separate new customers, renewal cohorts, and churn when projecting revenue.',
+          'An $84 annual plan contributes $7 to MRR. It generates $84 of modeled cash at purchase, with $7 of modeled revenue in each service month.',
+        ),
+        labId: 'pro-mrr-cash',
+      },
+      {
+        ...lesson(
+          'Use experiments and guardrails',
+          'Estimate the impact needed to justify a change, then track possible negative effects. Define a rollback rule and document what remains uncertain. Compare scenario outcomes across plausible churn and acquisition assumptions.',
+          'Annual-first messaging increases initial cash and reduces monthly conversion. The team compares revenue per visitor and tracks refund rate before broadening the change.',
+        ),
+        labId: 'pro-guardrail-rollout',
+      },
     ],
     questions: [
       q(

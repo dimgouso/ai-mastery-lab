@@ -1,15 +1,17 @@
 # AI Mastery Lab
 
-**An editorial AI learning studio with 12 interactive free lessons, animated visual explainers, RevenueCat Test Store subscriptions, product analytics, A/B testing, and revenue forecasting.**
+**An interactive AI University with 13 real-world modules (49 interactive lessons, guided step-by-step cards, mini-labs & 60s video walkthroughs) plus a full-stack RevenueCat Product Demo (Web SDK, Targeting, Customer Center, Web-to-App Identity, Webhooks & REST API v2).**
 
 [![React](https://img.shields.io/badge/React-Frontend-12344d?logo=react&logoColor=61dafb)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![RevenueCat](https://img.shields.io/badge/RevenueCat-Test%20Store-E95F65)](https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store)
 [![Playwright](https://img.shields.io/badge/Playwright-Browser%20QA-28754E)](TEST_REPORT.md)
 
-AI Mastery Lab gives learners of every age and background six modules (24 lessons) across everyday AI literacy, prompt engineering, applied workflows, statistics, and product analytics. The two free foundational courses include **12 interactive lessons** with bespoke animated visual explainers, hands-on mini-labs, 4-role copy-paste prompt switchers (Everyday life, Work, Study, Small business), a 1-click Goal Matcher that personalises lesson prompts across pages, and a standalone **Client Reply Workshop** with exportable field notes. A separate **Product demo** workspace shows how a product team configures subscription plans, troubleshoots access, and evaluates paywall experiments using the RevenueCat Web SDK in Test Store sandbox mode.
+AI Mastery Lab gives learners of every age and background **13 modules (49 interactive lessons, 65 quiz questions)** spanning everyday AI fluency, prompting, no-code AI agents, everyday life & personal admin, privacy & scam defense, career & meetings, study & deep research, Excel/PDFs & office work, small-business marketing, generative AI workflows, statistics, product analytics, and business decision making. The **6 free courses (28 guided lessons)** include step-by-step Guided Cards (plus 1-click Full Page mode), interactive visual explainers, hands-on mini-labs, embedded 60-second vertical video walkthroughs, 4-role copy-paste prompt switchers, a 1-click Goal Matcher, and a standalone **Client Reply Workshop** with exportable field notes. Every one of the **7 Pro courses (21 lessons)** also includes interactive visual checks, applied scenario exercises, and custom 3D studio cover art.
 
-![AI Mastery Lab editorial dashboard with magazine frontispiece, goal matcher, course library, and Learner / Product demo switch](output/playwright/01-dashboard.png)
+A separate **Product demo** workspace demonstrates deep mastery of the RevenueCat platform: live `@revenuecat/purchases-js` Test Store checkout, live SDK health check & event console, 1-click customer identity recovery, **Targeting & Placements Rule Engine**, **Customer Center churn deflection**, **Web-to-App Identity & Transfer Behavior**, **REST API v2 Explorer**, webhook lifecycle simulation, support triage, BI analytics, A/B testing, and cohort revenue forecasting.
+
+![AI Mastery Lab dashboard with Obsidian hero, 1-click Goal Matcher, and 13 interactive courses with custom 3D studio covers](output/playwright/01-dashboard.png)
 
 ## Demo evidence
 
@@ -35,12 +37,12 @@ To enable checkout, copy `.env.example` to `.env.local` if the local file does n
 
 | Screen | What to demonstrate |
 | --- | --- |
-| Dashboard and course library | Editorial Tactile layout (`Newsreader` + `Inter`), 1-click Goal Matcher with cross-page prompt personalisation, six modules, 24 lessons (12 interactive free lessons with animated explainers, mini-labs, and 4-role prompt switchers), 30 quiz questions, free Client Reply Workshop, four Pro exercises, and per-identity progress tracking |
+| Dashboard and course library | High-contrast Obsidian & Electric Indigo design (`Manrope` + `Inter`), 1-click Goal Matcher with cross-page prompt personalisation, **13 modules (6 Free + 7 Pro)** with custom 3D studio covers, **49 interactive lessons** with Guided Step-by-Step Cards, animated visuals, mini-labs, embedded 60-second video walkthroughs, 4-role prompt switchers, 65 quiz questions, free Client Reply Workshop, and 7 applied Pro exercises |
 | My plan / Checkout preview | Free, Pro Monthly, and Pro Annual with Best Value anchoring, live catalog prices, sandbox checkout, Free vs. Pro comparison table, objection-handling FAQ, and access status |
 | Business intelligence | Synthetic KPIs and date/channel filters. Switch to RevenueCat Test Data for the current customer's sandbox records |
 | A/B testing lab | Monthly and annual previews, proportion tests, confidence intervals, power, and revenue impact. Includes an isolated RevenueCat variant delivery demo |
 | Revenue simulator | 12-, 24-, and 36-month projections with separate annual renewal cohorts and normalized revenue |
-| RevenueCat Product Demo | Catalog walkthrough, customer inspection, identity switching, troubleshooting, and three case studies |
+| RevenueCat Product Demo | 2-minute reviewer guided tour, live health check, Customer Inspector + 1-click saved IDs, live SDK event console, Targeting & Placements rule engine, Customer Center churn deflection, Web-to-App identity & REST API v2 explorer, webhook simulator, and support triage lab |
 
 Try a new demo identity, cancel a checkout, select the failed purchase outcome, then run a valid one. Open a Pro module and inspect the customer from the Product Demo. Switch to a fresh identity to see access lock, then re-enter the original ID to recover it. Copy the ID before switching if you want to reuse that exact demo customer.
 
@@ -59,7 +61,7 @@ flowchart LR
   React --> Models[Synthetic analytics and statistical models]
 ```
 
-React Router routes the workspace. `src/billing.tsx` wraps the official Web SDK and serializes checkout, status refresh, and identity changes. `src/curriculum.ts` defines the 24 lessons and 30 quizzes, paired with `src/lesson-visuals.tsx` (12 interactive animated explainers and charts), `src/lesson-labs.tsx` (12 hands-on mini-labs and 4-role prompt switchers), `src/workshop.tsx` (free Client Reply Workshop), and `src/growth.tsx` (Goal Matcher personalisation, trust strip, comparison matrix, and FAQ). `src/models.ts` implements pure calculations used by the dashboards. Tailwind CSS supplies the base layer, with Editorial Tactile styles in `src/styles.css` (`Newsreader Variable` + `Inter Variable`). Recharts renders the time-series charts. Browser storage holds the demo ID, learning progress, chosen goal, and theme.
+React Router routes the workspace. `src/billing.tsx` wraps the official Web SDK and serializes checkout, status refresh, identity history, and live SDK telemetry. `src/curriculum.ts` and `src/extra-courses.ts` define the 13 modules, 49 lessons, and 65 quizzes, paired with `src/lesson-visuals.tsx`, `src/extra-visuals.tsx`, `src/lesson-labs.tsx`, `src/extra-labs.tsx`, `src/pro-interactive.tsx` (interactive visuals and applied checks for all 49 lessons), `src/shorts.tsx` (embedded 60-second vertical video walkthroughs), `src/workshop.tsx` (free Client Reply Workshop), `src/practice.tsx` (7 applied Pro exercises), `src/growth.tsx` (Goal Matcher, trust strip, comparison matrix, and FAQ), and `src/demo-labs.tsx` + `src/demo-advanced.tsx` (live health check, SDK console, Targeting simulator, Customer Center preview, Web-to-App & REST API v2 explorer, webhook simulator, and support triage). Tailwind CSS supplies the base layer, with custom Manrope + Inter Obsidian/Indigo styling in `src/styles.css`. Recharts renders the time-series charts. Browser storage holds the demo ID, learning progress, chosen goal, and theme.
 
 The demo provides client-side access control for bundled teaching material. A production application needs authenticated server-side authorization before it serves paid content. Publicly hosted sandbox previews should use a dedicated, disposable Test Store project with synthetic customer identities. The Vite configuration allowlists the RevenueCat settings and includes the SDK key only when it has the Test Store prefix.
 

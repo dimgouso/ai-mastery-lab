@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { LabId } from './curriculum'
+import { ExtraLessonVisual, type ExtraLabId } from './extra-visuals'
+import { ProLessonVisual, proLabIds, type ProLabId } from './pro-interactive'
 import './lesson-visuals.css'
 
 /* --------------------------------------------------------------------------
@@ -823,5 +825,205 @@ export function LessonVisual({ labId }: { labId: LabId }) {
       return <DelegateCheckVisual />
     case 'prompt-doctor':
       return <PromptDoctorVisual />
+    case 'agent-loop':
+      return <AgentLoopVisual />
+    case 'context-stack':
+      return <ContextStackVisual />
+    case 'automation-flow':
+      return <AutomationFlowVisual />
+    case 'vibe-builder':
+      return <VibeBuilderVisual />
+    default:
+      return proLabIds.has(labId) ? <ProLessonVisual labId={labId as ProLabId} /> : <ExtraLessonVisual labId={labId as ExtraLabId} />
   }
+}
+
+/* --------------------------------------------------------------------------
+   13. Chatbot vs. AI Agent Loop Visual (Course 3, Lesson 1)
+   -------------------------------------------------------------------------- */
+function AgentLoopVisual() {
+  const [playing, setPlaying] = useState(true)
+  const [step, setStep] = useState(3)
+  const steps = [
+    { name: '1. Plan', desc: 'Breaks your goal into clear ordered steps.' },
+    { name: '2. Use Tools', desc: 'Searches live web, reads files, or builds a table.' },
+    { name: '3. Self-Check', desc: 'Verifies missing facts against the goal.' },
+    { name: '4. Human Gate', desc: 'Pauses for YOUR “Approve & Send” before acting.' },
+  ]
+
+  return (
+    <figure className={'viz-stage' + (playing ? ' is-playing' : ' is-paused')}>
+      <div className="viz-toolbar">
+        <div>
+          <span className="viz-kicker">ANIMATED ARCHITECTURE</span>
+          <figcaption>Single-reply chatbot vs. 4-step AI agent loop with human approval</figcaption>
+        </div>
+        <button type="button" className="viz-control" onClick={() => setPlaying(p => !p)}>
+          {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          <span>{playing ? 'Pause animation' : 'Play animation'}</span>
+        </button>
+      </div>
+
+      <div className="gcfr-grid" role="group" aria-label="Inspect AI agent loop stages">
+        {steps.map((s, idx) => (
+          <button
+            key={s.name}
+            type="button"
+            className={'gcfr-block' + (idx <= step ? ' is-lit' : '')}
+            aria-pressed={idx === step}
+            onClick={() => setStep(idx)}
+          >
+            <strong>{s.name}</strong>
+            <span>{s.desc}</span>
+          </button>
+        ))}
+      </div>
+
+      <p className="viz-foot" aria-live="polite">
+        <strong>Active stage ({steps[step].name}):</strong> {steps[step].desc}
+      </p>
+    </figure>
+  )
+}
+
+/* --------------------------------------------------------------------------
+   14. Context Engineering 4-Layer Stack Visual (Course 3, Lesson 2)
+   -------------------------------------------------------------------------- */
+const stackLayers = [
+  { id: 'global', title: 'Layer 1 · Custom Instructions', desc: 'Saved once globally: plain English, concise bullets, ask before guessing.', typing: 85 },
+  { id: 'project', title: 'Layer 2 · Project Files & Brief', desc: 'Attached once per topic: brand tone, price list, study syllabus, or family plan.', typing: 45 },
+  { id: 'memory', title: 'Layer 3 · Clean Memory', desc: 'Reviewed monthly so helpful preferences stay and stale facts are pruned.', typing: 25 },
+  { id: 'prompt', title: 'Layer 4 · Short Task Message', desc: 'Now your daily prompt is just 1 effortless sentence — zero copy-paste fatigue!', typing: 12 },
+]
+
+function ContextStackVisual() {
+  const [active, setActive] = useState(3)
+  const current = stackLayers[active]
+
+  return (
+    <figure className="viz-stage">
+      <div className="viz-toolbar">
+        <div>
+          <span className="viz-kicker">INTERACTIVE CONTEXT STACK</span>
+          <figcaption>Add standing context layers to shrink daily prompt effort</figcaption>
+        </div>
+      </div>
+
+      <div className="gcfr-grid" role="group" aria-label="Inspect context engineering layers">
+        {stackLayers.map((layer, idx) => (
+          <button
+            key={layer.id}
+            type="button"
+            className={'gcfr-block' + (idx <= active ? ' is-lit' : '')}
+            aria-pressed={idx === active}
+            onClick={() => setActive(idx)}
+          >
+            <strong>{layer.title}</strong>
+            <span>{layer.desc}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="viz-bars" aria-live="polite">
+        <div className="viz-bar-row">
+          <div className="viz-bar-label">
+            <span>Repetitive typing needed every time you open a chat (lower is better)</span>
+            <strong>{current.typing}%</strong>
+          </div>
+          <div className="viz-bar-track">
+            <div className={'viz-bar-fill ' + (current.typing <= 30 ? 'good' : 'warn')} style={{ transform: `scaleX(${current.typing / 100})` }} />
+          </div>
+        </div>
+      </div>
+    </figure>
+  )
+}
+
+/* --------------------------------------------------------------------------
+   15. Safe No-Code Automation Flow Visual (Course 3, Lesson 3)
+   -------------------------------------------------------------------------- */
+function AutomationFlowVisual() {
+  const [safeMode, setSafeMode] = useState(true)
+
+  return (
+    <figure className="viz-stage">
+      <div className="viz-toolbar">
+        <div>
+          <span className="viz-kicker">INTERACTIVE PIPELINE</span>
+          <figcaption>Trigger → AI Draft → Safe Destination: compare Drafts vs. Auto-Send</figcaption>
+        </div>
+      </div>
+
+      <div className="viz-pills" role="group" aria-label="Choose automation destination mode">
+        <button type="button" aria-pressed={safeMode} onClick={() => setSafeMode(true)}>
+          Save to Drafts (Human review ✓)
+        </button>
+        <button type="button" aria-pressed={!safeMode} onClick={() => setSafeMode(false)}>
+          Auto-Send to customers (Risky)
+        </button>
+      </div>
+
+      <div className="delegation-grid" aria-live="polite">
+        <div className="del-zone is-active accent">
+          <strong>1. Trigger</strong>
+          <small>New web inquiry arrives</small>
+        </div>
+        <div className="del-zone is-active accent">
+          <strong>2. AI Step</strong>
+          <small>Classifies &amp; drafts from FAQ</small>
+        </div>
+        <div className={'del-zone is-active ' + (safeMode ? 'good' : 'warn')}>
+          <strong>3. {safeMode ? 'Saved in Drafts ✓' : 'Sent Unchecked ✕'}</strong>
+          <small>{safeMode ? '10-sec human glance · zero risk' : '1 hallucinated price reaches client!'}</small>
+        </div>
+      </div>
+    </figure>
+  )
+}
+
+/* --------------------------------------------------------------------------
+   16. Vibe Coding Safe Boundary Visual (Course 3, Lesson 4)
+   -------------------------------------------------------------------------- */
+function VibeBuilderVisual() {
+  return (
+    <figure className="viz-stage">
+      <div className="viz-toolbar">
+        <div>
+          <span className="viz-kicker">SAFE BUILDING GUIDE</span>
+          <figcaption>The 3-step Vibe Coding loop — and where to draw the security line</figcaption>
+        </div>
+      </div>
+
+      <div className="pingpong-strip" aria-hidden="true">
+        <span>1. Describe 3 tiny features</span>
+        <span>→</span>
+        <span>2. Click &amp; test weird inputs</span>
+        <span>→</span>
+        <span>3. Tweak in plain English</span>
+      </div>
+
+      <div className="viz-split">
+        <div className="viz-card-box scam-box-safe">
+          <div className="viz-pipe-head">
+            <strong><Check size={15} aria-hidden="true" /> Great for Vibe Coding</strong>
+          </div>
+          <ul className="viz-bullet-list">
+            <li>Personal calculators &amp; recipe scalers</li>
+            <li>Interactive study flashcards &amp; checklists</li>
+            <li>Clickable prototypes to test an idea fast</li>
+          </ul>
+        </div>
+        <div className="viz-card-box scam-box-warn">
+          <div className="viz-pipe-head">
+            <strong><X size={15} aria-hidden="true" /> Needs a Pro Developer</strong>
+          </div>
+          <ul className="viz-bullet-list">
+            <li>Storing real passwords or user accounts</li>
+            <li>Processing live credit cards or banking</li>
+            <li>Handling private medical or legal databases</li>
+          </ul>
+        </div>
+      </div>
+    </figure>
+  )
 }

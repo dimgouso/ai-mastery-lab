@@ -53,11 +53,129 @@
   color: var(--muted);
 }
 
+.lesson-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.lesson-mode-toggle {
+  flex-shrink: 0;
+}
+
+.lesson-mode-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Guided Step-by-Step Card Mode (Brilliant / Rundown University style) */
+.guided-shell {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.guided-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guided-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guided-pills button {
+  min-block-size: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 660;
+}
+
+.guided-pills button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.guided-pills button.is-done {
+  border-color: color-mix(in oklab, var(--chart) 48%, transparent);
+  color: var(--text);
+}
+
+.guided-pills button[aria-current='step'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 740;
+}
+
+.guided-counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 720;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.guided-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hover);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.guided-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--chart) 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guided-meter-fill {
+    transition: width 0.25s ease;
+  }
+}
+
+.guided-card-stage {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.guided-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.guided-footer .button {
+  margin-top: 0;
+}
+
+.guided-skip-btn {
+  margin-left: auto;
+}
+
 .story-callout {
-  background: #f6f0df;
-  color: #38372b;
-  border: 1px solid #e1d4b5;
-  border-left: 4px solid #a48346;
+  background: #f1f4ff;
+  color: #161c33;
+  border: 1px solid #d5dcfb;
+  border-left: 4px solid #4f46e5;
   border-radius: 10px;
   padding: 15px 18px;
   display: grid;
@@ -66,30 +184,30 @@
 
 .story-callout h3 {
   font-size: 15px;
-  color: #2f2c1f;
+  color: #1e1b4b;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .story-callout p {
-  color: #464232 !important;
+  color: #333b5c !important;
   line-height: 1.6;
 }
 
 [data-theme='dark'] .story-callout {
-  background: #333022;
-  color: #f1ead8;
-  border-color: #544d34;
-  border-left-color: #d4b678;
+  background: #161b33;
+  color: #eef2ff;
+  border-color: #2b3563;
+  border-left-color: #a5b4fc;
 }
 
 [data-theme='dark'] .story-callout h3 {
-  color: #f7eed6;
+  color: #e0e7ff;
 }
 
 [data-theme='dark'] .story-callout p {
-  color: #e6ddc4 !important;
+  color: #cbd5e1 !important;
 }
 
 .how-list,

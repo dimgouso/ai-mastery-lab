@@ -1,4 +1,4 @@
-import { ArrowRight, MessageCircle, MessageSquareText } from 'lucide-react'
+import { ArrowRight, MessageCircle, MessageSquareText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -6,24 +6,37 @@ export const fundamentalsId = 'ai-fundamentals'
 export const fundamentalsPath = '/learn/' + fundamentalsId
 
 export function LearningStart({ nextId, hasProgress, compact = false }: { nextId: string; hasProgress: boolean; compact?: boolean }) {
-  return <section className={'editorial-frontispiece' + (compact ? ' is-compact' : '')} aria-labelledby="beginner-title">
-    <div className="frontispiece-copy">
-      <p className="frontispiece-kicker">EDITION 01 · OPEN TO EVERY AGE & BACKGROUND</p>
-      <h2 id="beginner-title">Learn AI by <em>doing</em>, not by guessing.</h2>
-      <p className="frontispiece-lede">Plain-English mental models, interactive mini-labs, and real everyday prompts — built for curious beginners, families, students, and busy professionals.</p>
-      <div className="frontispiece-actions">
-        <Link className="button primary frontispiece-cta" to={'/learn/' + nextId}>{hasProgress ? 'Continue learning' : 'Start learning'} <ArrowRight size={16} aria-hidden="true" /></Link>
-        <Link className="frontispiece-ghost" to="/learn/client-brief">Try the 5-min workshop</Link>
+  return <section className={'rundown-hero' + (compact ? ' is-compact' : '')} aria-labelledby="beginner-title">
+    <div className="rundown-hero-copy">
+      <p className="rundown-kicker">
+        <Sparkles size={13} aria-hidden="true" /> AI MASTERY UNIVERSITY · 6 FREE HANDS-ON COURSES
+      </p>
+      <h2 id="beginner-title">Learn AI in 5 minutes a day. <span>Apply it immediately.</span></h2>
+      <p className="rundown-lede">
+        Guided step-by-step cards, interactive mini-labs, embedded 60-second walkthroughs, and real-world tracks for everyday life, privacy, career, no-code agents, and business.
+      </p>
+      <div className="rundown-actions">
+        <Link className="button rundown-cta" to={'/learn/' + nextId}>
+          {hasProgress ? 'Continue learning' : 'Start learning'} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+        <Link className="button rundown-ghost" to="/learn/client-brief">
+          Try the 5-min workshop
+        </Link>
+      </div>
+      <div className="rundown-stats-bar" aria-label="Free access highlights">
+        <span><strong>28</strong> free interactive lessons</span>
+        <span><strong>60s</strong> video walkthroughs in lessons</span>
+        <span><strong>$0</strong> card-free forever</span>
       </div>
     </div>
-    <div className="frontispiece-visual">
-      <div className="frontispiece-frame">
-        <img src="/ai-fundamentals.webp" alt="" />
-      </div>
-      <ol className="beginner-roadmap" aria-label="Recommended order">
-        <li><span>01</span><div><strong>AI fundamentals</strong><small>6 visual lessons</small></div></li>
-        <li><span>02</span><div><strong>Prompt engineering</strong><small>6 visual lessons</small></div></li>
-        <li><span>03</span><div><strong>Client reply workshop</strong><small>Real brief studio</small></div></li>
+
+    <div className="rundown-hero-side">
+      <p className="rundown-side-label">START HERE · RECOMMENDED FREE PATH</p>
+      <ol className="rundown-roadmap" aria-label="Recommended order">
+        <li><Link to="/learn/ai-fundamentals"><span>01</span><div><strong>AI fundamentals</strong><small>6 guided lessons</small></div></Link></li>
+        <li><Link to="/learn/everyday-life-admin"><span>02</span><div><strong>Everyday life &amp; bills</strong><small>4 guided lessons</small></div></Link></li>
+        <li><Link to="/learn/ai-privacy-security"><span>03</span><div><strong>Privacy &amp; scam defense</strong><small>4 guided lessons</small></div></Link></li>
+        <li><Link to="/learn/career-interviews-meetings"><span>04</span><div><strong>Career &amp; meetings</strong><small>4 guided lessons</small></div></Link></li>
       </ol>
     </div>
   </section>
