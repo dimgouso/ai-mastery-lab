@@ -284,3 +284,30 @@ test('rich free lessons offer interactive mini-labs, audience tabs, and accessib
   await page.getByRole('link', { name: /Jump to Prompt Engineering/ }).click()
   await expect(page.getByRole('tab', { name: 'Work & office' })).toHaveAttribute('aria-selected', 'true')
 })
+
+test('product demo provides health check, saved identities, SDK log, webhook simulator, and support triage', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/demo')
+
+  await expect(page.getByRole('region', { name: 'Live RevenueCat configuration health check' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Live SDK event log' })).toBeVisible()
+
+  // 1-click saved identity history grows when creating a new demo customer
+  await page.getByRole('button', { name: 'New demo customer' }).click()
+  await expect(page.getByRole('group', { name: 'Recent demo identities' }).getByRole('button')).toHaveCount(2)
+
+  // Webhook lifecycle simulator
+  await page.getByRole('button', { name: /Billing issue/ }).click()
+  await expect(page.getByText('ACTIVE during Grace Period')).toBeVisible()
+  await page.getByRole('button', { name: /Expiration/ }).click()
+  await expect(page.getByText('Entitlement INACTIVE')).toBeVisible()
+
+  // Support triage debugger
+  await page.getByRole('button', { name: /Expected behavior: cancelling turns off renewal/ }).click()
+  await expect(page.getByText('Root cause confirmed:', { exact: false })).toBeVisible()
+
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(axe.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})

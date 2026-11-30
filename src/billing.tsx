@@ -7,6 +7,21 @@ export const testStoreEnabled = /^test_[a-zA-Z0-9_.-]+$/.test(key)
 export const hostedPaywallEnabled = import.meta.env.VITE_REVENUECAT_HOSTED_PAYWALL === 'true'
 export const entitlementId = import.meta.env.VITE_REVENUECAT_ENTITLEMENT_ID?.trim() || 'premium'
 
+export interface SdkEvent {
+  id: string
+  at: string
+  op: 'configure' | 'getOfferings' | 'getCustomerInfo' | 'changeUser' | 'purchase' | 'presentPaywall'
+  status: 'ok' | 'info' | 'error'
+  ms: number
+  summary: string
+}
+
+export interface SavedIdentity {
+  id: string
+  lastStatus: 'Pro active' | 'Free' | 'Unverified'
+  seenAt: string
+}
+
 export function activeTestEntitlement(info: CustomerInfo | null, id = entitlementId, now = Date.now()) {
   const entitlement = info?.entitlements.active[id]
   const grace = entitlement && info?.subscriptionsByProductIdentifier[entitlement.productIdentifier]?.gracePeriodExpiresDate
@@ -53,12 +68,29 @@ export async function checkout(action: () => Promise<Pick<PurchaseResult, 'custo
 }
 
 const idStorage = 'aml:test-customer:v1'
+const savedIdsStorage = 'aml:saved-customers:v1'
 const validDemoId = (value: unknown): value is string => typeof value === 'string' && /^aml-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+
 function initialId() {
   const existing = readLocal<unknown>(idStorage, null)
   const id = validDemoId(existing) ? existing : 'aml-' + crypto.randomUUID()
   writeLocal(idStorage, id)
   return id
+}
+
+function nowTime() {
+  return new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date())
+}
+
+function readSavedIdentities(currentId: string): SavedIdentity[] {
+  const raw = readLocal<unknown>(savedIdsStorage, [])
+  const list = Array.isArray(raw)
+    ? raw.filter((item): item is SavedIdentity => Boolean(item && typeof item === 'object' && validDemoId((item as SavedIdentity).id)))
+    : []
+  if (list.some(item => item.id === currentId)) return list.slice(0, 5)
+  const next: SavedIdentity[] = [{ id: currentId, lastStatus: 'Unverified' as const, seenAt: nowTime() }, ...list].slice(0, 5)
+  writeLocal(savedIdsStorage, next)
+  return next
 }
 
 let client: Promise<Purchases> | undefined
@@ -81,6 +113,9 @@ interface Billing {
   notice: Notice | null
   catalogError: string
   customerError: string
+  events: SdkEvent[]
+  savedIds: SavedIdentity[]
+  clearEvents: () => void
   refresh: () => Promise<void>
   switchUser: (id: string) => Promise<void>
   buy: (pkg: Package) => Promise<void>
@@ -98,7 +133,21 @@ export function BillingProvider({ children }: { children: ReactNode }) {
   const [customerError, setCustomerError] = useState('')
   const [busy, setBusy] = useState<Billing['busy']>(null)
   const [clock, setClock] = useState(Date.now)
+  const [events, setEvents] = useState<SdkEvent[]>([])
+  const [savedIds, setSavedIds] = useState<SavedIdentity[]>(() => readSavedIdentities(initialUser.current))
   const operation = useRef(false)
+
+  const recordEvent = useCallback((op: SdkEvent['op'], status: SdkEvent['status'], ms: number, summary: string) => {
+    setEvents(prev => [{ id: crypto.randomUUID(), at: nowTime(), op, status, ms: Math.max(0, Math.round(ms)), summary }, ...prev].slice(0, 20))
+  }, [])
+
+  const rememberIdentity = useCallback((id: string, lastStatus: SavedIdentity['lastStatus']) => {
+    setSavedIds(prev => {
+      const next: SavedIdentity[] = [{ id, lastStatus, seenAt: nowTime() }, ...prev.filter(item => item.id !== id)].slice(0, 5)
+      writeLocal(savedIdsStorage, next)
+      return next
+    })
+  }, [])
 
   const synchronize = useCallback(async (id: string, switching = false, background = false) => {
     if (operation.current) return
@@ -111,17 +160,23 @@ export function BillingProvider({ children }: { children: ReactNode }) {
       setCatalogError('')
       setCustomerError('')
       setNotice(null)
+      rememberIdentity(id, 'Unverified')
     }
-    if (!testStoreEnabled) return
+    if (!testStoreEnabled) {
+      if (!background) recordEvent('configure', 'info', 0, 'Test Store SDK key not configured — running in offline demo mode.')
+      return
+    }
     operation.current = true
     if (!background) {
       setBusy(switching ? 'switch' : 'refresh')
       setNotice(null)
     }
+    const t0 = performance.now()
     try {
       const sdk = await getClient(id)
+      const isChange = sdk.getAppUserId() !== id
       let customer: Promise<CustomerInfo>
-      if (sdk.getAppUserId() !== id) {
+      if (isChange) {
         customer = sdk.changeUser(id)
         await customer.catch(() => undefined)
       } else {
@@ -132,25 +187,48 @@ export function BillingProvider({ children }: { children: ReactNode }) {
         customer,
         background ? Promise.resolve(null) : sdk.getOfferings(),
       ])
-      setInfo(customerResult.status === 'fulfilled' ? customerResult.value : null)
+      const elapsed = performance.now() - t0
+      const resolvedInfo = customerResult.status === 'fulfilled' ? customerResult.value : null
+      setInfo(resolvedInfo)
       setCustomerError(customerResult.status === 'rejected' ? (await billingError(customerResult.reason, 'lookup')).text : '')
+      const entActive = Boolean(activeTestEntitlement(resolvedInfo, entitlementId))
+      rememberIdentity(id, resolvedInfo ? (entActive ? 'Pro active' : 'Free') : 'Unverified')
       if (!background) {
-        setOffering(catalogResult.status === 'fulfilled' ? catalogResult.value?.current ?? null : null)
+        recordEvent(
+          isChange ? 'changeUser' : 'getCustomerInfo',
+          resolvedInfo ? 'ok' : 'error',
+          elapsed,
+          resolvedInfo
+            ? `${id.slice(0, 12)}… · ${entitlementId}: ${entActive ? 'active' : 'inactive'}`
+            : 'CustomerInfo lookup failed',
+        )
+        const currentOffering = catalogResult.status === 'fulfilled' ? catalogResult.value?.current ?? null : null
+        setOffering(currentOffering)
         setCatalogError(catalogResult.status === 'rejected'
           ? (await billingError(catalogResult.reason, 'catalog')).text
-          : catalogResult.value?.current ? '' : 'No current offering is available. Make an offering current and attach Test Store products to its packages.')
+          : currentOffering ? '' : 'No current offering is available. Make an offering current and attach Test Store products to its packages.')
+        recordEvent(
+          'getOfferings',
+          currentOffering ? 'ok' : 'error',
+          elapsed,
+          currentOffering
+            ? `Offering “${currentOffering.identifier}” (${currentOffering.availablePackages.length} packages)`
+            : 'No current offering returned',
+        )
       }
       setClock(Date.now())
     } catch (error) {
+      const elapsed = performance.now() - t0
       setInfo(null)
       setOffering(null)
       setCustomerError((await billingError(error, 'lookup')).text)
       setCatalogError((await billingError(error, 'catalog')).text)
+      if (!background) recordEvent('configure', 'error', elapsed, 'SDK initialization or network request failed')
     } finally {
       operation.current = false
       setBusy(null)
     }
-  }, [])
+  }, [recordEvent, rememberIdentity])
 
   useEffect(() => {
     void synchronize(initialUser.current)
@@ -179,37 +257,48 @@ export function BillingProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer)
   }, [active, info, userId, synchronize])
 
-  async function runCheckout(action: (sdk: Purchases) => Promise<PurchaseResult>) {
+  async function runCheckout(action: (sdk: Purchases) => Promise<PurchaseResult>, op: 'purchase' | 'presentPaywall') {
     if (!testStoreEnabled || operation.current || active || customerError || !info || !offering) return
     operation.current = true
     setBusy('checkout')
     setNotice(null)
+    const t0 = performance.now()
     try {
       const sdk = await getClient(userId)
       const result = await checkout(() => action(sdk))
+      const elapsed = performance.now() - t0
       if (result.customerInfo) {
         setInfo(result.customerInfo)
         setCustomerError('')
         setClock(Date.now())
+        const entActive = Boolean(activeTestEntitlement(result.customerInfo, entitlementId))
+        rememberIdentity(userId, entActive ? 'Pro active' : 'Free')
       }
+      recordEvent(op, result.notice.kind === 'success' ? 'ok' : result.notice.kind, elapsed, result.notice.text)
       setNotice(result.notice)
     } catch (error) {
-      setNotice(await billingError(error, 'checkout'))
+      const err = await billingError(error, 'checkout')
+      recordEvent(op, err.kind === 'info' ? 'info' : 'error', performance.now() - t0, err.text)
+      setNotice(err)
     } finally {
       operation.current = false
       setBusy(null)
     }
   }
+
   return <BillingContext.Provider value={{
     userId, info, offering, active: Boolean(active), busy, notice, catalogError, customerError,
+    events, savedIds,
+    clearEvents: () => setEvents([]),
     refresh: () => synchronize(userId),
     switchUser: id => id === userId ? synchronize(userId) : synchronize(id, true),
-    buy: pkg => runCheckout(sdk => sdk.purchase({ rcPackage: pkg })),
+    buy: pkg => runCheckout(sdk => sdk.purchase({ rcPackage: pkg }), 'purchase'),
     showHosted: target => hostedPaywallEnabled && offering?.hasPaywall
-      ? runCheckout(sdk => sdk.presentPaywall({ offering, htmlTarget: target, onBack: close => close() }))
+      ? runCheckout(sdk => sdk.presentPaywall({ offering, htmlTarget: target, onBack: close => close() }), 'presentPaywall')
       : Promise.resolve(),
   }}>{children}</BillingContext.Provider>
 }
+
 export function useBilling() {
   const billing = useContext(BillingContext)
   if (!billing) throw new Error('BillingProvider is required')

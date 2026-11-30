@@ -1,8 +1,9 @@
 import { ArrowRight, ArrowUpRight, BookOpen, Boxes, Check, Clipboard, FlaskConical, KeyRound, ListChecks, PackageOpen, RefreshCw, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { entitlementId, testStoreEnabled, useBilling } from './billing'
 import { CustomerStatus, DownloadData, Notice, PageTitle, SetupNotice } from './components'
+import { LiveHealthCheck, SdkEventConsole, SupportTriageLab, WebhookSimulator } from './demo-labs'
 
 const architecture = [
   { title: 'Products', icon: PackageOpen, detail: 'Test Store SKUs aml_pro_monthly and aml_pro_annual define the charge and billing period.' },
@@ -36,6 +37,11 @@ export function CustomerInspector({ controls = false }: { controls?: boolean }) 
   const billing = useBilling()
   const [draft, setDraft] = useState(billing.userId)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    setDraft(billing.userId)
+  }, [billing.userId])
+
   const entitlement = billing.info?.entitlements.all[entitlementId]
   const subscriptions = Object.values(billing.info?.subscriptionsByProductIdentifier ?? {}).filter(item => item.isSandbox && item.store === 'test_store')
   const data = {
@@ -50,8 +56,9 @@ export function CustomerInspector({ controls = false }: { controls?: boolean }) 
       product: item.productIdentifier, id: item.storeTransactionId, lastPurchase: item.purchaseDate, expires: item.expiresDate, active: item.isActive, willRenew: item.willRenew, price: item.price?.formattedPrice,
     })),
   }
+
   return <section className="panel compact-panel customer-panel" id="customer">
-    <div className="section-heading"><div><h2>Customer inspector</h2><p>Current demo identity and Test Store subscription records.</p></div><CustomerStatus /></div>
+    <div className="section-heading"><div><p className="eyebrow">IDENTITY &amp; ENTITLEMENTS</p><h2>Customer inspector</h2><p>Current demo identity and Test Store subscription records.</p></div><CustomerStatus /></div>
     {!testStoreEnabled && <SetupNotice />}
     <dl className="detail-grid">
       <div><dt>App User ID</dt><dd><code>{billing.userId}</code></dd></div>
@@ -63,18 +70,40 @@ export function CustomerInspector({ controls = false }: { controls?: boolean }) 
     {billing.customerError && <Notice kind="error">{billing.customerError}</Notice>}
     {billing.notice && <Notice kind={billing.notice.kind}>{billing.notice.text}</Notice>}
     <div className="actions">
-      <button className="button secondary" onClick={async () => {
+      <button type="button" className="button secondary" onClick={async () => {
         try { await navigator.clipboard.writeText(billing.userId); setCopied(true) } catch { setCopied(false) }
-      }}><Clipboard size={16} /> {copied ? 'ID copied' : 'Copy demo ID'}</button>
-      <button className="button secondary" disabled={!testStoreEnabled || Boolean(billing.busy)} onClick={() => void billing.refresh()}><RefreshCw size={16} /> {billing.busy === 'refresh' ? 'Refreshing…' : 'Refresh customer'}</button>
+      }}><Clipboard size={16} aria-hidden="true" /> {copied ? 'ID copied' : 'Copy demo ID'}</button>
+      <button type="button" className="button secondary" disabled={!testStoreEnabled || Boolean(billing.busy)} onClick={() => void billing.refresh()}><RefreshCw size={16} aria-hidden="true" /> {billing.busy === 'refresh' ? 'Refreshing…' : 'Refresh customer'}</button>
       {billing.info && <DownloadData data={data} filename="test-store-customer.json">Download customer snapshot</DownloadData>}
     </div>
-    {controls && <div className="customer-switch">
-      <form onSubmit={event => { event.preventDefault(); void billing.switchUser(draft.trim()) }}>
-        <label htmlFor="demo-id">Existing demo customer ID</label><div className="actions"><input id="demo-id" type="text" value={draft} onChange={event => setDraft(event.target.value)} required autoComplete="off" spellCheck={false} /><button className="button secondary" disabled={Boolean(billing.busy)}>Switch customer</button></div>
-      </form>
-      <button className="button secondary" disabled={Boolean(billing.busy)} onClick={() => void billing.switchUser('aml-' + crypto.randomUUID())}><UserRound size={16} /> New demo customer</button>
-    </div>}
+    {controls && <>
+      <div className="customer-switch">
+        <form onSubmit={event => { event.preventDefault(); void billing.switchUser(draft.trim()) }}>
+          <label htmlFor="demo-id">Existing demo customer ID</label><div className="actions"><input id="demo-id" type="text" value={draft} onChange={event => setDraft(event.target.value)} required autoComplete="off" spellCheck={false} /><button className="button secondary" disabled={Boolean(billing.busy)}>Switch customer</button></div>
+        </form>
+        <button type="button" className="button secondary" disabled={Boolean(billing.busy)} onClick={() => void billing.switchUser('aml-' + crypto.randomUUID())}><UserRound size={16} aria-hidden="true" /> New demo customer</button>
+      </div>
+      {billing.savedIds.length > 0 && (
+        <div className="saved-identities">
+          <small>1-click recent demo identities (for instant lock / recovery demos)</small>
+          <div className="saved-id-list" role="group" aria-label="Recent demo identities">
+            {billing.savedIds.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                className="saved-id-chip"
+                aria-pressed={item.id === billing.userId}
+                disabled={Boolean(billing.busy)}
+                onClick={() => void billing.switchUser(item.id)}
+              >
+                <code>{item.id.slice(0, 14)}…</code>
+                <span className="saved-id-status">{item.lastStatus}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>}
     <h3>Latest subscription per product</h3>
     {subscriptions.length ? <div className="table-scroll"><table><caption>RevenueCat Test Store subscriptions for this customer</caption>
       <thead><tr><th scope="col">Product</th><th scope="col">Store transaction</th><th scope="col">Purchased</th><th scope="col">Expires</th><th scope="col">Status</th></tr></thead>
@@ -82,38 +111,48 @@ export function CustomerInspector({ controls = false }: { controls?: boolean }) 
     </table></div> : <p>{billing.busy && !billing.info ? 'Retrieving CustomerInfo…' : billing.info ? 'This demo customer has no Test Store subscriptions.' : 'Connect to RevenueCat to view subscription records.'}</p>}
   </section>
 }
+
 export function ProductDemo() {
   const [stage, setStage] = useState(0)
   const [step, setStep] = useState(0)
   return <>
-    <PageTitle eyebrow="SUBSCRIPTION OPERATIONS" title="RevenueCat Product Demo" description="Explore subscription setup, customer support, and product analytics in a sandbox workspace." />
-    <section className="panel compact-panel">
-      <h2>How the catalog connects</h2><p>Choose a component to see its role in this project.</p>
-      <div className="architecture" aria-label="Interactive RevenueCat architecture">{architecture.map(({ title, icon: Icon }, i) =>
-        <button key={title} className="architecture-node" aria-pressed={stage === i} onClick={() => setStage(i)}><Icon size={23} /><span>{title}</span>{i < architecture.length - 1 && <ArrowRight className="architecture-arrow" size={17} />}</button>)}</div>
-      <div className="example" aria-live="polite"><strong>{architecture[stage].title}</strong><p>{architecture[stage].detail}</p></div>
-    </section>
-    <section className="panel compact-panel">
-      <h2>Walk through a sandbox purchase</h2>
-      <ol className="steps">{lifecycle.map((item, i) => <li key={item}><button aria-current={step === i ? 'step' : undefined} onClick={() => setStep(i)}>{i < step ? <Check size={16} /> : i + 1}</button><span>{['Identify', 'Select plan', 'Checkout', 'Verify access', 'Renew or expire'][i]}</span></li>)}</ol>
-      <div className="example" aria-live="polite"><p>{lifecycle[step]}</p></div>
-      <div className="actions"><Link className="button primary" to="/product/plans"><FlaskConical size={17} /> Open Test Store checkout</Link><a className="button secondary" href="#customer">Inspect entitlement</a></div>
-    </section>
+    <PageTitle eyebrow="SUBSCRIPTION OPERATIONS" title="RevenueCat Product Demo" description="Explore live SDK telemetry, customer identity recovery, server webhook lifecycles, and support triage in a Test Store sandbox." />
+    <LiveHealthCheck />
+    <div className="two-col">
+      <section className="panel compact-panel">
+        <p className="eyebrow">CATALOG MODEL</p>
+        <h2>How the catalog connects</h2><p>Choose a component to see its role in this project.</p>
+        <div className="architecture" aria-label="Interactive RevenueCat architecture">{architecture.map(({ title, icon: Icon }, i) =>
+          <button key={title} type="button" className="architecture-node" aria-pressed={stage === i} onClick={() => setStage(i)}><Icon size={22} aria-hidden="true" /><span>{title}</span>{i < architecture.length - 1 && <ArrowRight className="architecture-arrow" size={16} aria-hidden="true" />}</button>)}</div>
+        <div className="example" aria-live="polite"><strong>{architecture[stage].title}</strong><p>{architecture[stage].detail}</p></div>
+      </section>
+      <section className="panel compact-panel">
+        <p className="eyebrow">PURCHASE FLOW</p>
+        <h2>Walk through a sandbox purchase</h2>
+        <ol className="steps">{lifecycle.map((item, i) => <li key={item}><button type="button" aria-current={step === i ? 'step' : undefined} onClick={() => setStep(i)}>{i < step ? <Check size={15} aria-hidden="true" /> : i + 1}</button><span>{['Identify', 'Select plan', 'Checkout', 'Verify access', 'Renew or expire'][i]}</span></li>)}</ol>
+        <div className="example" aria-live="polite"><p>{lifecycle[step]}</p></div>
+        <div className="actions"><Link className="button primary" to="/product/plans"><FlaskConical size={16} aria-hidden="true" /> Open Test Store checkout</Link><a className="button secondary" href="#customer">Inspect entitlement</a></div>
+      </section>
+    </div>
     <CustomerInspector controls />
+    <SdkEventConsole />
+    <WebhookSimulator />
+    <SupportTriageLab />
     <section className="panel compact-panel" id="setup">
+      <p className="eyebrow">CONFIGURATION</p>
       <h2>Test Store setup</h2><ol className="prose-list">
         <li>Create or open the AI Mastery Lab project in the RevenueCat dashboard. Under Apps &amp; providers, confirm Test Store is enabled.</li>
         <li>Create the monthly and annual Test Store subscription products. Attach both to <code>{entitlementId}</code>.</li>
         <li>Create Monthly and Annual packages in a current offering. Attach one Test Store product per package.</li>
         <li>Set the public <code>test_</code> SDK key in <code>.env.local</code> and restart Vite. Confirm the Test Mode indicator and returned prices.</li>
-      </ol><a className="button secondary" href="https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store" target="_blank" rel="noreferrer"><BookOpen size={16} /> Official Test Store guide <ArrowUpRight size={14} /></a>
+      </ol><a className="button secondary" href="https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store" target="_blank" rel="noreferrer"><BookOpen size={16} aria-hidden="true" /> Official Test Store guide <ArrowUpRight size={14} aria-hidden="true" /></a>
     </section>
     <section><div className="section-heading"><div><h2>Customer scenarios</h2><p>Practice discovery, configuration, and experiment design.</p></div></div>
       <div className="scenario-grid">{cases.map(item => <article className="panel compact-panel" key={item.name}><h3>{item.name}</h3><dl className="case-details">
         <dt>Problem</dt><dd>{item.problem}</dd><dt>Configuration</dt><dd>{item.configuration}</dd><dt>KPIs</dt><dd>{item.metrics}</dd><dt>Experiment</dt><dd>{item.test}</dd>
       </dl></article>)}</div>
     </section>
-    <section className="panel compact-panel"><h2>Technical FAQ &amp; troubleshooting</h2>{faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</section>
+    <section className="panel compact-panel"><h2>Technical FAQ &amp; troubleshooting</h2>{faq.map(([question, answer]) => <details className="lesson-deeper" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</section>
     <section className="panel compact-panel"><h2>Product glossary</h2><dl className="case-details">
       {architecture.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.detail}</dd></div>)}
       <dt>App User ID</dt><dd>The customer identifier passed to the SDK.</dd><dt>CustomerInfo</dt><dd>The SDK response describing a customer’s access and subscription state.</dd><dt>Test Store</dt><dd>RevenueCat’s sandbox checkout and renewal environment for test transactions.</dd><dt>Webhook</dt><dd>A server-to-server notification of a subscription event.</dd>

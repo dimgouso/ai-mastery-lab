@@ -104,7 +104,7 @@ export function App() {
     <a href="#main-content" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus() }}>Skip to content</a>
     {menu && <button className="nav-overlay" aria-label="Close navigation" tabIndex={-1} onClick={() => { setMenu(false); menuButton.current?.focus() }} />}
 
-    <header className="masthead">
+    <header className={'masthead' + (productView ? ' is-product' : '')}>
       <div className="masthead-inner">
         <div className="masthead-left">
           <button

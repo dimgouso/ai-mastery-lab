@@ -159,6 +159,40 @@ section[id] { scroll-margin-top: 88px; }
   gap: 20px;
 }
 
+/* Product demo has 5 nav links: give them a clean dedicated editorial sub-strip on desktop */
+@media (min-width: 881px) {
+  .masthead.is-product .masthead-inner {
+    flex-wrap: wrap;
+    padding-block: 10px 0;
+    gap: 10px 20px;
+  }
+
+  .masthead.is-product .masthead-nav-panel {
+    display: contents;
+  }
+
+  .masthead.is-product .workspace-switch {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .masthead.is-product .masthead-right {
+    order: 3;
+  }
+
+  .masthead.is-product .main-nav {
+    order: 4;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 6px 0 8px;
+    border-top: 1px solid var(--line);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+
 .masthead-left,
 .masthead-right {
   display: flex;
