@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { AudienceExample, AudienceId, LabId } from './curriculum'
+import { readSavedGoal } from './growth'
 
 const audienceIcons: Record<AudienceId, typeof Home> = {
   everyday: Home,
@@ -61,7 +62,11 @@ function CopyButton({ text, context }: { text: string; context: string }) {
 
 export function AudienceExamples({ examples }: { examples: AudienceExample[] }) {
   const baseId = useId()
-  const [active, setActive] = useState(0)
+  const [active, setActive] = useState(() => {
+    const saved = readSavedGoal()
+    const match = examples.findIndex(item => item.audience === saved)
+    return match >= 0 ? match : 0
+  })
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const panelRefs = useRef<Array<HTMLDivElement | null>>([])
 

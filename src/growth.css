@@ -1,0 +1,290 @@
+/* Goal Matcher (1-click personalisation bar) */
+.goal-matcher {
+  border: 1px solid var(--strong-line);
+  border-top: 2.5px solid var(--terracotta);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: clamp(18px, 2.5vw, 28px);
+  display: grid;
+  gap: 16px;
+  box-shadow: var(--shadow);
+}
+
+.goal-matcher-head {
+  display: grid;
+  gap: 4px;
+}
+
+.goal-matcher-head h2 {
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem);
+  letter-spacing: -0.02em;
+}
+
+.goal-matcher-head > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 0.88rem;
+  max-width: 64ch;
+}
+
+.goal-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.goal-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 40px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--strong-line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 660;
+}
+
+.goal-pills button:hover {
+  background: var(--hover);
+}
+
+.goal-pills button[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
+}
+
+.goal-recommendation {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+
+.goal-rec-copy {
+  display: grid;
+  gap: 8px;
+}
+
+.goal-rec-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.goal-rec-copy p {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: 64ch;
+}
+
+.goal-rec-copy ul {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.goal-rec-copy li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.goal-rec-copy li svg {
+  color: var(--accent);
+}
+
+/* Editorial Trust & Authority Strip */
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding: 20px 0;
+  border-top: 1px solid var(--strong-line);
+  border-bottom: 1px solid var(--strong-line);
+}
+
+.trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.trust-item svg {
+  color: var(--terracotta);
+  margin-top: 2px;
+}
+
+.trust-item strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.trust-item p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Rich Pro Value-Preview Gate (replaces cold lock wall) */
+.pro-preview-panel {
+  text-align: left;
+  padding: clamp(22px, 3vw, 34px);
+  display: grid;
+  gap: 16px;
+  border-top: 3px solid var(--terracotta);
+}
+
+.pro-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.pro-preview-head h2 {
+  margin: 0 0 5px;
+}
+
+.pro-preview-head p {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.pro-preview-deliverables {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pro-deliverable {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.pro-deliverable strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.pro-deliverable span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.pro-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+/* Peak-Moment Milestone Banner after passing a quiz */
+.milestone-banner {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--accent-faint);
+  border: 1px solid var(--strong-line);
+  border-left: 4px solid var(--accent);
+  display: grid;
+  gap: 8px;
+}
+
+.milestone-banner strong {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  color: var(--text);
+}
+
+.milestone-banner p {
+  color: var(--muted) !important;
+  font-size: 0.86rem;
+}
+
+.milestone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 4px;
+}
+
+.milestone-actions .button {
+  margin-top: 0;
+}
+
+/* Plans Page Conversion Enhancements */
+.plan-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--terracotta-faint);
+  color: var(--terracotta);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.plan-subnote {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.plans-conversion-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.compare-pro {
+  color: var(--accent);
+}
+
+.faq-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (max-width: 820px) {
+  .goal-recommendation,
+  .trust-strip,
+  .pro-preview-deliverables {
+    grid-template-columns: 1fr;
+  }
+}

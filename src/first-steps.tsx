@@ -5,16 +5,27 @@ import { Link } from 'react-router-dom'
 export const fundamentalsId = 'ai-fundamentals'
 export const fundamentalsPath = '/learn/' + fundamentalsId
 
-export function LearningStart({ nextId, hasProgress }: { nextId: string; hasProgress: boolean }) {
-  return <section className="beginner-cover" aria-labelledby="beginner-title">
-    <div><p className="workshop-kicker">Free learning path</p>
-      <h2 id="beginner-title">Your first steps with AI</h2>
-      <p>Discover AI in everyday life, try a first message, then learn how to guide a reply.</p>
-      <Link className="button hero-button" to={'/learn/' + nextId}>{hasProgress ? 'Continue learning' : 'Start learning'} <ArrowRight size={16} /></Link>
+export function LearningStart({ nextId, hasProgress, compact = false }: { nextId: string; hasProgress: boolean; compact?: boolean }) {
+  return <section className={'editorial-frontispiece' + (compact ? ' is-compact' : '')} aria-labelledby="beginner-title">
+    <div className="frontispiece-copy">
+      <p className="frontispiece-kicker">EDITION 01 · OPEN TO EVERY AGE & BACKGROUND</p>
+      <h2 id="beginner-title">Learn AI by <em>doing</em>, not by guessing.</h2>
+      <p className="frontispiece-lede">Plain-English mental models, interactive mini-labs, and real everyday prompts — built for curious beginners, families, students, and busy professionals.</p>
+      <div className="frontispiece-actions">
+        <Link className="button primary frontispiece-cta" to={'/learn/' + nextId}>{hasProgress ? 'Continue learning' : 'Start learning'} <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link className="frontispiece-ghost" to="/learn/client-brief">Try the 5-min workshop</Link>
+      </div>
     </div>
-    <ol className="beginner-roadmap" aria-label="Recommended order">
-      <li><span>1</span>AI fundamentals</li><li><span>2</span>Prompt engineering</li><li><span>3</span>Client reply workshop</li>
-    </ol>
+    <div className="frontispiece-visual">
+      <div className="frontispiece-frame">
+        <img src="/ai-fundamentals.webp" alt="" />
+      </div>
+      <ol className="beginner-roadmap" aria-label="Recommended order">
+        <li><span>01</span><div><strong>AI fundamentals</strong><small>6 visual lessons</small></div></li>
+        <li><span>02</span><div><strong>Prompt engineering</strong><small>6 visual lessons</small></div></li>
+        <li><span>03</span><div><strong>Client reply workshop</strong><small>Real brief studio</small></div></li>
+      </ol>
+    </div>
   </section>
 }
 

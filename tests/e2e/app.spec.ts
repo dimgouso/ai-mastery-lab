@@ -277,4 +277,10 @@ test('rich free lessons offer interactive mini-labs, audience tabs, and accessib
   axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(axe.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+  // PLG Goal Matcher personalisation persists into lesson role tabs
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Save hours at work' }).click()
+  await page.getByRole('link', { name: /Jump to Prompt Engineering/ }).click()
+  await expect(page.getByRole('tab', { name: 'Work & office' })).toHaveAttribute('aria-selected', 'true')
 })

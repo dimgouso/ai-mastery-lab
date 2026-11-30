@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Brain, ChartNoAxesCombined, Check, CircleHelp, Clock3, Crosshair, Lightbulb, LockKeyhole, Orbit, ShieldAlert, Sparkles, SquareTerminal, Target } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Brain, ChartNoAxesCombined, Check, CircleHelp, Clock3, Lightbulb, LockKeyhole, Orbit, ShieldAlert, Sparkles, SquareTerminal, Target } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useBilling } from './billing'
@@ -6,6 +6,7 @@ import { PageTitle } from './components'
 import { courses, scoreQuiz, type Course } from './curriculum'
 import { readLocal, writeLocal } from './storage'
 import { FirstConversation, fundamentalsId, LearningStart } from './first-steps'
+import { GoalMatcher, TrustStrip } from './growth'
 import { AudienceExamples, LessonLab } from './lesson-labs'
 import { LessonVisual } from './lesson-visuals'
 import { WorkshopCover, workshopPath } from './workshop'
@@ -58,18 +59,22 @@ function CourseCard({ course, progress, premium }: { course: Course; progress: P
   const done = progress[course.id]?.lessons.length ?? 0
   const action = locked ? 'Preview module' : completed ? 'Review module' : done ? 'Continue module' : 'Start learning'
   const cover = courseCovers[course.id]
-  return <article className="course-card">
+  const indexLabel = String(courses.indexOf(course) + 1).padStart(2, '0')
+  return <article className={'course-card' + (!course.pro ? ' is-featured' : '')}>
     <div className="course-art">
       {cover ? <img className="course-card-photo" src={cover.src} alt="" loading="lazy" /> : <CourseIllustration course={course} />}
       <span className={'course-tag ' + (locked ? 'pro-tag' : '')}>{completed ? <><Check size={12} /> Complete</> : locked ? <><LockKeyhole size={12} /> Pro</> : course.pro ? 'Pro access' : 'Free'}</span>
     </div>
     <div className="course-copy">
-      <p className="course-category">{course.category}</p>
+      <div className="course-kicker-row">
+        <span className="course-index" aria-hidden="true">{indexLabel}</span>
+        <p className="course-category">{course.category}</p>
+      </div>
       <h3><Link to={'/learn/' + course.id}>{course.title}</Link></h3>
       <p>{course.description}</p>
-      <div className="course-meta"><span><BookOpen size={14} /> {course.lessons.length} lessons</span><span><Clock3 size={14} /> {course.minutes} min</span>{done > 0 && <span>{done}/{course.lessons.length} read</span>}</div>
+      <div className="course-meta"><span><BookOpen size={14} aria-hidden="true" /> {course.lessons.length} lessons</span><span><Clock3 size={14} aria-hidden="true" /> {course.minutes} min</span>{done > 0 && <span>{done}/{course.lessons.length} read</span>}</div>
       <Link className="course-action" to={'/learn/' + course.id} aria-label={action + ' · ' + course.title}>
-        <span>{action}</span>{locked ? <LockKeyhole size={17} /> : <ArrowRight size={18} />}
+        <span>{action}</span>{locked ? <LockKeyhole size={17} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
       </Link>
     </div>
   </article>
@@ -86,15 +91,19 @@ export function LearningHome({ progress, library = false }: { progress: Progress
   return <>
     {library ? <PageTitle eyebrow="CURRICULUM" title="Course library" description="Browse six modules across AI, statistics, and product analytics." /> :
       <>
-        <PageTitle eyebrow="YOUR LEARNING SPACE" title="Learning dashboard" description="Build practical skills in AI, statistics, and product analytics." />
+        <div className="folio-topbar">
+          <h1 className="folio-title">Learning dashboard</h1>
+          <p className="folio-subtitle">AI Foundations · Applied Prompting · Quantitative Analytics</p>
+        </div>
         <LearningStart nextId={next.id} hasProgress={lessons > 0} />
         <section className="progress-strip" aria-label="Learning progress">
-          <div className="progress-item"><span className="progress-icon"><BookOpen size={20} /></span><div><strong>{lessons}<span> / {totalLessons}</span></strong><p>Lessons completed</p></div></div>
-          <div className="progress-item"><span className="progress-icon lilac"><Crosshair size={20} /></span><div><strong>{complete}<span> / {courses.length}</span></strong><p>Modules completed</p></div></div>
-          <div className="progress-item"><span className="progress-icon wheat"><CircleHelp size={20} /></span><div><strong>{courses.filter(course => progress[course.id]?.passed).length}<span> / {courses.length}</span></strong><p>Quizzes passed</p></div></div>
+          <div className="progress-item"><div><strong>{lessons}<span> / {totalLessons}</span></strong><p>Lessons completed</p></div></div>
+          <div className="progress-item"><div><strong>{complete}<span> / {courses.length}</span></strong><p>Modules completed</p></div></div>
+          <div className="progress-item"><div><strong>{courses.filter(course => progress[course.id]?.passed).length}<span> / {courses.length}</span></strong><p>Quizzes passed</p></div></div>
         </section>
+        <GoalMatcher />
       </>}
-    {library && filter !== 'Pro' && <LearningStart nextId={next.id} hasProgress={lessons > 0} />}
+    {library && filter !== 'Pro' && <LearningStart nextId={next.id} hasProgress={lessons > 0} compact />}
     <section aria-labelledby="path-title">
       <div className="section-heading"><div><h2 id="path-title">{library ? 'Explore modules' : 'Your learning path'}</h2><p>Follow the curriculum or pick a topic to explore.</p></div>
         <div className="segmented" aria-label="Filter modules">{['All modules', 'Free', 'Pro'].map(value => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}</div>
@@ -102,6 +111,7 @@ export function LearningHome({ progress, library = false }: { progress: Progress
       <div className="course-grid">{filtered.map(course => <CourseCard course={course} key={course.id} progress={progress} premium={active} />)}</div>
     </section>
     {filter !== 'Pro' && <WorkshopCover />}
+    {!library && <TrustStrip />}
   </>
 }
 
@@ -116,8 +126,21 @@ function Quiz({ course, onFinish }: { course: Course; onFinish: (score: number, 
     <p className="eyebrow">QUIZ RESULTS</p><h2>{result.correct} of {course.questions.length} correct</h2>
     <p>{result.passed ? 'You passed. Finish any remaining lessons to complete the module.' : 'You need four correct answers to pass. Review the explanations and try again.'}</p>
     {course.furtherQuestions && <details className="lesson-deeper"><summary>Optional practice with technical terms</summary>{course.furtherQuestions.map(question => <details className="lesson-deeper" key={question.prompt}><summary>{question.prompt}</summary><p><strong>{question.choices[question.correct]}.</strong> {question.explanation}</p></details>)}</details>}
-    {result.passed && course.id === fundamentalsId && <Link className="button primary" to="/learn/prompt-engineering">Continue to Prompt Engineering <ArrowRight size={16} /></Link>}
-    {result.passed && course.id === 'prompt-engineering' && <Link className="button primary" to={workshopPath}>Apply this in the client workshop <ArrowRight size={16} /></Link>}
+    {result.passed && course.id === fundamentalsId && <div className="milestone-banner">
+      <strong>Milestone unlocked — Foundations complete</strong>
+      <p>Next step: learn the 4-part G-C-F-R prompt recipe, photo/PDF prompting, and AI coaching in 6 free visual lessons.</p>
+      <div className="milestone-actions">
+        <Link className="button primary" to="/learn/prompt-engineering">Continue to Prompt Engineering <ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
+    </div>}
+    {result.passed && course.id === 'prompt-engineering' && <div className="milestone-banner">
+      <strong>Free foundations complete — ready to put them to work</strong>
+      <p>Practise on a real brief in our 5-minute Client Workshop, or unlock all four Pro career & analytics modules.</p>
+      <div className="milestone-actions">
+        <Link className="button primary" to={workshopPath}>Apply this in the client workshop <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link className="button secondary" to="/plans">Explore Pro modules <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      </div>
+    </div>}
     <button className="button secondary" onClick={() => { setIndex(0); setAnswers({}); setFinished(false) }}>Retake quiz</button>
   </section>
   return <section className="panel lesson-body">
@@ -143,9 +166,10 @@ function CourseContent({ course, progress, update }: { course: Course; progress:
   const exercise = exercises[course.id]
   return <div className="lesson-layout">
     <aside className="panel lesson-nav" aria-label="Module topics">
-      <h2>Module contents</h2>
-      {course.lessons.map((item, index) => <button key={item.title} aria-current={selected === index ? 'step' : undefined} onClick={() => setSelected(index)}>{progress.lessons.includes(index) ? <Check size={17} /> : <BookOpen size={17} />}{item.title}</button>)}
-      <button aria-current={selected === course.lessons.length ? 'step' : undefined} onClick={() => setSelected(course.lessons.length)}><CircleHelp size={17} /> Module quiz {progress.passed && <Check size={15} />}</button>
+      <p className="eyebrow">CONTENTS</p>
+      <h2>In this module</h2>
+      {course.lessons.map((item, index) => <button key={item.title} aria-current={selected === index ? 'step' : undefined} onClick={() => setSelected(index)}><span className="lesson-num" aria-hidden="true">{progress.lessons.includes(index) ? <Check size={14} /> : String(index + 1).padStart(2, '0')}</span><span>{item.title}</span></button>)}
+      <button aria-current={selected === course.lessons.length ? 'step' : undefined} onClick={() => setSelected(course.lessons.length)}><span className="lesson-num" aria-hidden="true"><CircleHelp size={14} /></span><span>Module quiz {progress.passed && <Check size={14} aria-hidden="true" />}</span></button>
       {course.id === 'prompt-engineering' && <Link className="inline-link" to={workshopPath}><BookOpen size={16} /> Free client brief workshop</Link>}
       {exercise && <button aria-current={selected > course.lessons.length ? 'step' : undefined} onClick={() => setSelected(course.lessons.length + 1)}><Target size={17} /> Applied exercise</button>}
       <div className="lesson-nav-progress"><progress aria-label="Completed lessons" value={progress.lessons.length} max={course.lessons.length} /><small>{progress.lessons.length} of {course.lessons.length} lessons complete{progress.best > 0 && ' · Best quiz ' + progress.best + '/' + course.questions.length}</small></div>
@@ -222,11 +246,35 @@ export function CoursePage({ progress, update }: ReturnType<typeof useProgress>)
           <span><BookOpen size={15} aria-hidden="true" /> {course.lessons.length} interactive lessons</span>
           <span><Clock3 size={15} aria-hidden="true" /> {course.minutes} min · Free</span>
         </div>
+        <details className="objectives-inline">
+          <summary>Learning objectives ({course.objectives.length})</summary>
+          <ul>{course.objectives.map(objective => <li key={objective}><Check size={14} aria-hidden="true" /><span>{objective}</span></li>)}</ul>
+        </details>
       </div>
       <img src={cover.src} alt={cover.alt} />
-    </header> : <PageTitle eyebrow={course.category} title={course.title} description={course.description} />}
-    <section className="panel objectives"><h2>Learning objectives</h2><ul>{course.objectives.map(objective => <li key={objective}><Check size={16} />{objective}</li>)}</ul></section>
-    {course.pro && !active ? <section className="panel lock-panel"><span className="progress-icon"><LockKeyhole size={23} /></span><h2>{busy === 'refresh' || busy === 'switch' ? 'Checking subscription' : 'This module requires Pro'}</h2><p>Pro includes the lessons, practical examples, and the complete quiz for this module.</p><Link to="/plans" className="button primary">View plans <ArrowUpRight size={17} /></Link></section> :
+    </header> : <>
+      <PageTitle eyebrow={course.category} title={course.title} description={course.description} />
+      <section className="panel objectives"><h2>Learning objectives</h2><ul>{course.objectives.map(objective => <li key={objective}><Check size={16} />{objective}</li>)}</ul></section>
+    </>}
+    {course.pro && !active ? <section className="panel pro-preview-panel">
+      <div className="pro-preview-head">
+        <span className="progress-icon"><LockKeyhole size={21} aria-hidden="true" /></span>
+        <div>
+          <p className="eyebrow">PRO MODULE PREVIEW</p>
+          <h2>{busy === 'refresh' || busy === 'switch' ? 'Checking subscription' : 'This module requires Pro'}</h2>
+          <p>Unlock this module plus all three other Pro career, statistics, and product-analytics tracks — along with hands-on applied exercises.</p>
+        </div>
+      </div>
+      <div className="pro-preview-deliverables">
+        <div className="pro-deliverable"><strong>{course.lessons.length} deep-dive lessons</strong><span>Structured mental models & real cases</span></div>
+        <div className="pro-deliverable"><strong>1 applied exercise</strong><span>Interactive workflow & numeric practice</span></div>
+        <div className="pro-deliverable"><strong>{course.questions.length}-question quiz</strong><span>Instant explanations & mastery tracking</span></div>
+      </div>
+      <div className="pro-preview-actions">
+        <Link to="/plans" className="button primary">View plans <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <Link to="/learn/ai-fundamentals" className="inline-link">Or continue the 12 free lessons first <ArrowRight size={15} aria-hidden="true" /></Link>
+      </div>
+    </section> :
       <CourseContent key={course.id} course={course} progress={progress[course.id] ?? emptyProgress} update={updater => update(course.id, updater)} />}
   </>
 }
